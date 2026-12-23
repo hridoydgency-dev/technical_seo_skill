@@ -1,0 +1,9 @@
+old_url,new_url
+https://old-shop.example/,https://shop.example.com/
+https://old-shop.example/shoes/boots.html,https://shop.example.com/boots/
+https://old-shop.example/shoes/trail.html,https://shop.example.com/boots/trail-boot
+https://old-shop.example/shoes/city.html,https://shop.example.com/
+https://old-shop.example/press/2014.html,
+https://old-shop.example/a,https://old-shop.example/b
+https://old-shop.example/b,https://shop.example.com/boots/
+https://old-shop.example/shoes/trail.html,https://shop.example.com/boots/

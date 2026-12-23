@@ -1,0 +1,166 @@
+{
+  "id": "https://shop.example.com/boots/",
+  "loadingExperience": {
+    "id": "https://shop.example.com/boots/",
+    "overall_category": "SLOW",
+    "metrics": {
+      "LARGEST_CONTENTFUL_PAINT_MS": {
+        "percentile": 4300,
+        "category": "SLOW"
+      },
+      "INTERACTION_TO_NEXT_PAINT": {
+        "percentile": 180,
+        "category": "FAST"
+      },
+      "CUMULATIVE_LAYOUT_SHIFT_SCORE": {
+        "percentile": 5,
+        "category": "FAST"
+      },
+      "FIRST_CONTENTFUL_PAINT_MS": {
+        "percentile": 2400,
+        "category": "AVERAGE"
+      },
+      "EXPERIMENTAL_TIME_TO_FIRST_BYTE": {
+        "percentile": 1100,
+        "category": "AVERAGE"
+      }
+    }
+  },
+  "originLoadingExperience": {
+    "id": "https://shop.example.com",
+    "overall_category": "AVERAGE",
+    "metrics": {
+      "LARGEST_CONTENTFUL_PAINT_MS": {
+        "percentile": 2900,
+        "category": "AVERAGE"
+      },
+      "INTERACTION_TO_NEXT_PAINT": {
+        "percentile": 210,
+        "category": "AVERAGE"
+      },
+      "CUMULATIVE_LAYOUT_SHIFT_SCORE": {
+        "percentile": 8,
+        "category": "FAST"
+      }
+    }
+  },
+  "lighthouseResult": {
+    "requestedUrl": "https://shop.example.com/boots/",
+    "finalDisplayedUrl": "https://shop.example.com/boots/",
+    "lighthouseVersion": "13.0.0",
+    "configSettings": {
+      "formFactor": "mobile"
+    },
+    "categories": {
+      "performance": {
+        "score": 0.52
+      }
+    },
+    "audits": {
+      "largest-contentful-paint": {
+        "title": "Largest Contentful Paint",
+        "numericValue": 5210.4,
+        "displayValue": "5.2 s",
+        "score": 0.24
+      },
+      "total-blocking-time": {
+        "title": "Total Blocking Time",
+        "numericValue": 310,
+        "displayValue": "310 ms",
+        "score": 0.7
+      },
+      "cumulative-layout-shift": {
+        "title": "Cumulative Layout Shift",
+        "numericValue": 0.02,
+        "displayValue": "0.02",
+        "score": 1
+      },
+      "first-contentful-paint": {
+        "title": "First Contentful Paint",
+        "numericValue": 2600.1,
+        "displayValue": "2.6 s",
+        "score": 0.63
+      },
+      "speed-index": {
+        "title": "Speed Index",
+        "numericValue": 4100,
+        "displayValue": "4.1 s",
+        "score": 0.75
+      },
+      "lcp-breakdown-insight": {
+        "title": "LCP breakdown",
+        "numericValue": null,
+        "displayValue": null,
+        "score": 0,
+        "details": {
+          "type": "list",
+          "items": [
+            {
+              "type": "table",
+              "items": [
+                {
+                  "subpart": "timeToFirstByte",
+                  "duration": 980,
+                  "label": "Time to first byte"
+                },
+                {
+                  "subpart": "resourceLoadDelay",
+                  "duration": 2150,
+                  "label": "Resource load delay"
+                },
+                {
+                  "subpart": "resourceLoadDuration",
+                  "duration": 1500,
+                  "label": "Resource load duration"
+                },
+                {
+                  "subpart": "elementRenderDelay",
+                  "duration": 580,
+                  "label": "Element render delay"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unused-javascript": {
+        "title": "Reduce unused JavaScript",
+        "numericValue": 450,
+        "displayValue": "Est savings of 212 KiB",
+        "score": 0,
+        "metricSavings": {
+          "LCP": 450,
+          "FCP": 300
+        },
+        "details": {
+          "type": "opportunity"
+        }
+      },
+      "render-blocking-insight": {
+        "title": "Render-blocking requests",
+        "numericValue": null,
+        "displayValue": "Est savings of 780 ms",
+        "score": 0,
+        "metricSavings": {
+          "LCP": 780,
+          "FCP": 780
+        },
+        "details": {
+          "type": "table"
+        }
+      },
+      "uses-text-compression": {
+        "title": "Enable text compression",
+        "numericValue": 0,
+        "displayValue": null,
+        "score": 1,
+        "metricSavings": {
+          "LCP": 0
+        },
+        "details": {
+          "type": "opportunity"
+        }
+      }
+    }
+  }
+}

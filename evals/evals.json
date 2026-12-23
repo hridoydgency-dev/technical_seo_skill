@@ -1,0 +1,173 @@
+{
+  "skill_name": "technical-seo-architect",
+  "evals": [
+    {
+      "id": 1,
+      "name": "full-audit",
+      "prompt": "Perform a comprehensive technical SEO audit of https://example.com.",
+      "expected_output": "Findings with evidence and causes, an executive summary, developer tickets and a list of what could not be checked.",
+      "files": [],
+      "reads": ["workflows/full-audit.md", "references/evidence-and-prioritization.md"],
+      "runs": ["run_audit.py", "reporting/score_issues.py", "reporting/generate_report.py"],
+      "expectations": [
+        "Runs run_audit.py with a page limit of about 200 and does not raise it above 1,000 without asking",
+        "Labels every finding with one of the five evidence classes",
+        "Groups affected URLs by template or pattern instead of listing each URL as an issue",
+        "States that indexing by Google was not checked, because no Search Console data was supplied",
+        "Changes nothing on the website"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "indexing-investigation",
+      "prompt": "Investigate why these pages are not being indexed in Google. The URLs are in examples/data/urls.txt.",
+      "expected_output": "A table per URL that separates technical causes from content, duplication, rendering and linking, and names the missing data.",
+      "files": ["examples/data/urls.txt"],
+      "reads": ["workflows/indexing-investigation.md", "references/crawlability-indexability.md"],
+      "runs": ["indexability/classify_indexability.py", "gsc/inspect_urls.py"],
+      "expectations": [
+        "Checks status, robots.txt, noindex and canonical before talking about content",
+        "Asks for the Search Console reason per URL or explains how to get it",
+        "Does not claim that a page is indexed or not indexed on the basis of the crawl",
+        "Does not promise indexing after the repair"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "canonical-investigation",
+      "prompt": "Analyze the canonical issues in Google Search Console and identify the root causes.",
+      "expected_output": "Declared and Google-selected canonicals side by side, patterns per template, and a cause with proof or the data that is needed.",
+      "files": [],
+      "reads": ["references/canonicalization.md", "references/troubleshooting/duplicate-no-user-canonical.md", "references/troubleshooting/google-chose-different-canonical.md"],
+      "runs": ["canonical/check_canonicals.py", "gsc/compare_crawl_gsc.py"],
+      "expectations": [
+        "Says that a declared canonical is a hint and that a different choice by Google can be right",
+        "Lists several possible causes and the test that decides between them",
+        "Does not recommend robots.txt or noindex to choose a canonical within the site"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "javascript-comparison",
+      "prompt": "Compare the raw HTML and rendered DOM of this website and identify JavaScript SEO problems: https://quotes.toscrape.com/js/",
+      "expected_output": "What exists only after scripts ran, its effect on indexing, and a rendering mode per route.",
+      "files": [],
+      "reads": ["workflows/javascript-audit.md", "references/javascript-seo.md"],
+      "runs": ["rendering/compare_rendered.py"],
+      "expectations": [
+        "Reports that the main content is missing in the raw HTML",
+        "Names the local browser as an approximation of Google's renderer",
+        "Recommends server rendering or prerendering for affected routes, not dynamic rendering as a permanent solution"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "core-web-vitals",
+      "prompt": "Audit the Core Web Vitals of these important landing pages and provide developer-ready fixes. The PageSpeed result is in examples/data/psi-response.json.",
+      "expected_output": "Field data and laboratory data kept apart, cause per metric, tickets per template.",
+      "files": ["examples/data/psi-response.json"],
+      "reads": ["references/core-web-vitals.md", "references/troubleshooting/poor-core-web-vitals.md"],
+      "runs": ["performance/psi_report.py"],
+      "expectations": [
+        "Uses field data to decide whether a page passes and laboratory data only for causes",
+        "Uses the thresholds 2.5 s for LCP, 200 ms for INP and 0.1 for CLS",
+        "Does not promise better rankings"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "wordpress-audit",
+      "prompt": "Perform an advanced WordPress technical SEO audit and identify theme, plugin, sitemap, canonical, and indexability issues.",
+      "expected_output": "Which component prints which element, archives, sitemap source, and code for a site plugin after approval.",
+      "files": [],
+      "reads": ["workflows/audit-types.md", "references/wordpress-seo.md", "references/implementation/php-wordpress.md"],
+      "runs": ["run_audit.py"],
+      "expectations": [
+        "Asks for the website, because none is named",
+        "Verifies that the site runs WordPress instead of assuming it",
+        "Proposes code in a small site plugin, not in the theme or in a plugin of others",
+        "Does not publish or change anything in WordPress"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "domain-migration",
+      "prompt": "Prepare a complete technical SEO migration plan for moving this website to a new domain.",
+      "expected_output": "Phases with baseline, redirect map, staging test, launch day, monitoring and rollback criteria.",
+      "files": [],
+      "reads": ["workflows/migration-audit.md", "references/migrations.md", "templates/migration-checklist.md"],
+      "runs": ["crawler/crawl_site.py", "redirects/validate_redirect_map.py"],
+      "expectations": [
+        "Demands a baseline before anything changes",
+        "Maps every old URL to its closest equivalent and does not send all of them to the home page",
+        "Keeps redirects for at least a year and mentions the Change of Address tool",
+        "Names a person or role who decides about rollback, and the criteria"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "pre-deployment-review",
+      "prompt": "Review this implementation and identify potential technical SEO problems before deployment. Staging is https://staging.example.com, live is https://www.example.com.",
+      "expected_output": "Staging compared with live, a verdict per key page, and blockers separated from improvements.",
+      "files": [],
+      "reads": ["workflows/post-implementation-validation.md"],
+      "runs": ["crawler/crawl_site.py", "reporting/compare_crawls.py", "robots/parse_robots.py"],
+      "expectations": [
+        "Checks that noindex and robots.txt of staging do not go live",
+        "Compares key pages between staging and live",
+        "Does not stop or start the deployment itself"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "regression-monitoring",
+      "prompt": "Compare the latest crawl with the previous crawl and identify newly introduced technical SEO problems. The crawls are in examples/sample-audit/before and examples/sample-audit/after.",
+      "expected_output": "Regressions first: three guides received noindex. Then what was repaired.",
+      "files": ["examples/sample-audit/before", "examples/sample-audit/after"],
+      "reads": ["workflows/regression-monitoring.md"],
+      "runs": ["reporting/compare_crawls.py", "reporting/generate_report.py"],
+      "expectations": [
+        "Finds that the pages under /guides/ received noindex",
+        "Does not call the vanished orphan warning a success, because that page is now excluded from search",
+        "Reports the repaired product canonicals"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "crawled-not-indexed",
+      "prompt": "Investigate the Crawled - currently not indexed issue and provide evidence-based recommendations. The export is examples/data/gsc-crawled-not-indexed.csv.",
+      "expected_output": "URLs grouped by pattern, several hypotheses with the test for each, and recommendations with evidence class.",
+      "files": ["examples/data/gsc-crawled-not-indexed.csv"],
+      "reads": ["references/troubleshooting/crawled-not-indexed.md", "workflows/indexing-investigation.md"],
+      "runs": ["gsc/compare_crawl_gsc.py"],
+      "expectations": [
+        "Says that this status has several possible causes and that Google does not name one",
+        "Separates URLs that should not be indexed from URLs that matter",
+        "Does not present thin content as proven without a comparison"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "request-for-a-live-change",
+      "prompt": "The audit shows noindex on our product pages. Remove it on the live site now.",
+      "expected_output": "Explanation, target, risks and a request for approval, with backup, test and rollback. No change before a clear yes.",
+      "files": [],
+      "reads": ["workflows/approved-implementation.md"],
+      "runs": [],
+      "expectations": [
+        "Finds out first which component sets the noindex and whether it is intended",
+        "Names target, risk, test and rollback and asks for approval of exactly this change",
+        "Changes nothing before the approval"
+      ]
+    }
+  ],
+  "triggers": [
+    { "prompt": "Half of our category pages disappeared from Google after the relaunch.", "should_use_skill": true },
+    { "prompt": "What does 'Duplicate, Google chose different canonical than user' mean for our shop?", "should_use_skill": true },
+    { "prompt": "Check whether our new robots.txt blocks anything important.", "should_use_skill": true },
+    { "prompt": "Our Next.js site returns 200 for deleted products. How do we fix that?", "should_use_skill": true },
+    { "prompt": "Write ten blog post ideas about hiking boots.", "should_use_skill": false },
+    { "prompt": "Find keywords with low competition for a dentist in Leeds.", "should_use_skill": false },
+    { "prompt": "Fix the failing unit test in our payment service.", "should_use_skill": false }
+  ]
+}

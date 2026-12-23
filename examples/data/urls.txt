@@ -1,0 +1,5 @@
+# one URL per line
+https://shop.example.com/
+https://shop.example.com/boots/
+https://shop.example.com/boots/trail-boot
+https://shop.example.com/guides/boot-care

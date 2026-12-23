@@ -1,0 +1,17 @@
+{
+  "inspectionResult": {
+    "inspectionResultLink": "https://search.google.com/search-console/inspect?resource_id=sc-domain:example.com",
+    "indexStatusResult": {
+      "verdict": "NEUTRAL",
+      "coverageState": "Duplicate, Google chose different canonical than user",
+      "robotsTxtState": "ALLOWED",
+      "indexingState": "INDEXING_ALLOWED",
+      "lastCrawlTime": "2026-11-20T08:15:00Z",
+      "pageFetchState": "SUCCESSFUL",
+      "googleCanonical": "https://shop.example.com/boots/",
+      "userCanonical": "https://shop.example.com/boots/?color=red",
+      "crawledAs": "MOBILE",
+      "sitemap": []
+    }
+  }
+}

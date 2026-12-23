@@ -1,0 +1,1132 @@
+{
+  "schema": "tseo-findings/1",
+  "site": "https://shop.example.com/",
+  "audit_type": "full",
+  "generated_at": "2026-12-22T09:00:00+00:00",
+  "summary": {
+    "urls_crawled": 28,
+    "crawl_complete": true,
+    "html_pages": 24,
+    "indexable_pages": 21,
+    "states": {
+      "indexable": 21,
+      "redirect": 3,
+      "noindex": 3,
+      "client_error": 1
+    },
+    "median_response_ms": 140
+  },
+  "issues": [
+    {
+      "id": "TSA-001",
+      "code": "content_duplicate",
+      "title": "Several indexable URLs have identical content",
+      "category": "content",
+      "evidence_class": "verified",
+      "detail": "1 group(s) of identical pages.",
+      "affected_count": 9,
+      "affected_total": 21,
+      "affected_urls": [
+        "https://shop.example.com/boots/",
+        "https://shop.example.com/boots/?color=red",
+        "https://shop.example.com/boots/?color=red&sort=price",
+        "https://shop.example.com/boots/?color=blue",
+        "https://shop.example.com/boots/?color=blue&sort=price",
+        "https://shop.example.com/boots/?color=green",
+        "https://shop.example.com/boots/?color=green&sort=price",
+        "https://shop.example.com/boots/?color=black",
+        "https://shop.example.com/boots/?color=black&sort=price"
+      ],
+      "scope": {
+        "kind": "directory",
+        "pattern": "/boots/",
+        "share": 1.0,
+        "text": "9 of 9 affected URLs match /boots/: look for a cause in that section."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/boots/",
+          "observed": "same main text as https://shop.example.com/boots/?color=red, https://shop.example.com/boots/?color=red&sort=price, https://shop.example.com/boots/?color=blue",
+          "expected": "one indexable URL per piece of content"
+        }
+      ],
+      "source": "crawl",
+      "why": "Google indexes one of them and may not choose the one you want.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Parameters, letter case or slashes create extra URLs",
+          "Same page in several categories",
+          "Printer or tracking versions"
+        ]
+      },
+      "recommendation": "Choose one URL per piece of content. Redirect the others, or canonicalize them if they must stay reachable.",
+      "validation": "Run find_duplicates.py and compare Google-selected canonicals in URL Inspection.",
+      "effort": "medium",
+      "risk": "medium",
+      "reference": "references/canonicalization.md",
+      "playbook": "references/troubleshooting/duplicate-no-user-canonical.md",
+      "factors": {
+        "search_impact": 4,
+        "crawl_index": 4,
+        "severity": 3
+      },
+      "max_priority": null,
+      "reach_basis": null,
+      "status": "open",
+      "score": 65.1,
+      "priority": "high",
+      "severity": "medium",
+      "priority_reason": "impact 0.69, reach 4/5, business importance 5/5, confidence 1.00",
+      "reach": 4,
+      "business_importance": 5,
+      "importance_known": true,
+      "confidence": 1.0,
+      "dependencies": [
+        "url_parameters_indexable"
+      ]
+    },
+    {
+      "id": "TSA-002",
+      "code": "title_duplicate",
+      "title": "Indexable pages share the same title",
+      "category": "metadata",
+      "evidence_class": "verified",
+      "detail": "2 text(s) shared by several indexable pages.",
+      "affected_count": 11,
+      "affected_total": 21,
+      "affected_urls": [
+        "https://shop.example.com/boots/",
+        "https://shop.example.com/boots/?color=red",
+        "https://shop.example.com/boots/?color=red&sort=price",
+        "https://shop.example.com/boots/?color=blue",
+        "https://shop.example.com/boots/?color=blue&sort=price",
+        "https://shop.example.com/boots/?color=green",
+        "https://shop.example.com/boots/?color=green&sort=price",
+        "https://shop.example.com/boots/?color=black",
+        "https://shop.example.com/boots/?color=black&sort=price",
+        "https://shop.example.com/about",
+        "https://shop.example.com/contact"
+      ],
+      "scope": {
+        "kind": "directory",
+        "pattern": "/boots/",
+        "share": 0.82,
+        "text": "9 of 11 affected URLs match /boots/: look for a cause in that section."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/boots/",
+          "observed": "'Boots | Shop' on 9 pages, for example https://shop.example.com/boots/?color=red",
+          "expected": "a distinct title per page"
+        },
+        {
+          "url": "https://shop.example.com/about",
+          "observed": "'Shop' on 2 pages, for example https://shop.example.com/contact",
+          "expected": "a distinct title per page"
+        }
+      ],
+      "source": "crawl",
+      "why": "Same titles make pages hard to tell apart and can reveal duplicate pages.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Missing variable in the template",
+          "Several URLs for one page",
+          "Paginated series"
+        ]
+      },
+      "recommendation": "First check whether the pages themselves are duplicates. Then add what makes each page different.",
+      "validation": "Run find_duplicates.py and confirm that the groups are gone.",
+      "effort": "medium",
+      "risk": "low",
+      "reference": "references/search-engine-fundamentals.md",
+      "playbook": "references/troubleshooting/duplicate-titles.md",
+      "factors": {
+        "search_impact": 3,
+        "crawl_index": 2,
+        "severity": 2
+      },
+      "max_priority": "high",
+      "reach_basis": null,
+      "status": "open",
+      "score": 37.5,
+      "priority": "medium",
+      "severity": "low",
+      "priority_reason": "impact 0.38, reach 5/5, business importance 5/5, confidence 1.00",
+      "reach": 5,
+      "business_importance": 5,
+      "importance_known": true,
+      "confidence": 1.0,
+      "dependencies": [
+        "content_duplicate",
+        "url_parameters_indexable"
+      ]
+    },
+    {
+      "id": "TSA-003",
+      "code": "sitemap_non_200",
+      "title": "Sitemap lists URLs that do not return 200",
+      "category": "sitemap",
+      "evidence_class": "verified",
+      "detail": null,
+      "affected_count": 2,
+      "affected_total": 17,
+      "affected_urls": [
+        "https://shop.example.com/boots/old-boot",
+        "https://shop.example.com/boots/summer-boot"
+      ],
+      "scope": {
+        "kind": "scattered",
+        "text": "The affected URLs share no pattern: check them individually."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/boots/old-boot",
+          "observed": "HTTP 301 to https://shop.example.com/boots/",
+          "expected": "HTTP 200"
+        },
+        {
+          "url": "https://shop.example.com/boots/summer-boot",
+          "observed": "HTTP 404",
+          "expected": "HTTP 200"
+        }
+      ],
+      "source": "sitemap and crawl",
+      "why": "A sitemap should name only final URLs. Errors and redirects waste requests and weaken it as a signal.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "File not regenerated after URLs changed",
+          "Deleted pages still exported"
+        ]
+      },
+      "recommendation": "Remove these URLs from the sitemap source, and redirect them where the page moved.",
+      "validation": "Run compare_sitemap_crawl.py.",
+      "effort": "low",
+      "risk": "low",
+      "reference": "references/technical-crawling.md",
+      "playbook": "references/troubleshooting/sitemap-urls-not-indexed.md",
+      "factors": {
+        "search_impact": 3,
+        "crawl_index": 3,
+        "severity": 3
+      },
+      "max_priority": "high",
+      "reach_basis": null,
+      "status": "open",
+      "score": 32.5,
+      "priority": "medium",
+      "severity": "medium",
+      "priority_reason": "impact 0.50, reach 3/5, business importance 3/5, confidence 1.00",
+      "reach": 3,
+      "business_importance": 3,
+      "importance_known": true,
+      "confidence": 1.0,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-004",
+      "code": "sitemap_not_indexable",
+      "title": "Sitemap lists URLs that cannot be indexed",
+      "category": "sitemap",
+      "evidence_class": "verified",
+      "detail": null,
+      "affected_count": 3,
+      "affected_total": 17,
+      "affected_urls": [
+        "https://shop.example.com/guides/boot-care",
+        "https://shop.example.com/guides/resoling",
+        "https://shop.example.com/guides/leather-types"
+      ],
+      "scope": {
+        "kind": "scattered",
+        "text": "The affected URLs share no pattern: check them individually."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/guides/boot-care",
+          "observed": "noindex from meta robots",
+          "expected": "only canonical, indexable URLs in the sitemap"
+        },
+        {
+          "url": "https://shop.example.com/guides/resoling",
+          "observed": "noindex from meta robots",
+          "expected": "only canonical, indexable URLs in the sitemap"
+        },
+        {
+          "url": "https://shop.example.com/guides/leather-types",
+          "observed": "noindex from meta robots",
+          "expected": "only canonical, indexable URLs in the sitemap"
+        }
+      ],
+      "source": "sitemap and crawl",
+      "why": "The sitemap asks for indexing while the page declines it.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Noindex or canonical rules not applied to the sitemap generator"
+        ]
+      },
+      "recommendation": "List only canonical, indexable URLs, or remove the directive if the page should rank.",
+      "validation": "Run compare_sitemap_crawl.py.",
+      "effort": "low",
+      "risk": "low",
+      "reference": "references/technical-crawling.md",
+      "playbook": "references/troubleshooting/sitemap-urls-not-indexed.md",
+      "factors": {
+        "search_impact": 3,
+        "crawl_index": 3,
+        "severity": 3
+      },
+      "max_priority": "high",
+      "reach_basis": null,
+      "status": "open",
+      "score": 32.5,
+      "priority": "medium",
+      "severity": "medium",
+      "priority_reason": "impact 0.50, reach 3/5, business importance 3/5, confidence 1.00",
+      "reach": 3,
+      "business_importance": 3,
+      "importance_known": true,
+      "confidence": 1.0,
+      "dependencies": [
+        "noindex_present"
+      ]
+    },
+    {
+      "id": "TSA-005",
+      "code": "content_thin",
+      "title": "Pages have very little main content",
+      "category": "content",
+      "evidence_class": "potential",
+      "detail": null,
+      "affected_count": 14,
+      "affected_total": 21,
+      "affected_urls": [
+        "https://shop.example.com/",
+        "https://shop.example.com/boots/",
+        "https://shop.example.com/guides/",
+        "https://shop.example.com/about",
+        "https://shop.example.com/contact",
+        "https://shop.example.com/size-guide",
+        "https://shop.example.com/boots/?color=red",
+        "https://shop.example.com/boots/?color=red&sort=price",
+        "https://shop.example.com/boots/?color=blue",
+        "https://shop.example.com/boots/?color=blue&sort=price",
+        "https://shop.example.com/boots/?color=green",
+        "https://shop.example.com/boots/?color=green&sort=price",
+        "https://shop.example.com/boots/?color=black",
+        "https://shop.example.com/boots/?color=black&sort=price"
+      ],
+      "scope": {
+        "kind": "scattered",
+        "text": "The affected URLs share no pattern: check them individually."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/",
+          "observed": "36 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/guides/",
+          "observed": "19 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/about",
+          "observed": "20 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/contact",
+          "observed": "20 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/size-guide",
+          "observed": "20 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=red",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=red&sort=price",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=blue",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=blue&sort=price",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=green",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=green&sort=price",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=black",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=black&sort=price",
+          "observed": "63 words of main content in the raw HTML",
+          "expected": "enough content to serve the visit"
+        }
+      ],
+      "source": "crawl",
+      "why": "Pages that offer little of their own are often crawled and then left out of the index.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Empty category or tag page",
+          "Content loaded by JavaScript",
+          "Template with only an image or form"
+        ]
+      },
+      "recommendation": "Judge the page, not the word count: complete it, merge it with a stronger page, or keep it out of the index.",
+      "validation": "Check the page indexing status of the group after Google has crawled it again.",
+      "effort": "high",
+      "risk": "low",
+      "reference": "references/crawlability-indexability.md",
+      "playbook": "references/troubleshooting/crawled-not-indexed.md",
+      "factors": {
+        "search_impact": 3,
+        "crawl_index": 3,
+        "severity": 2
+      },
+      "max_priority": "medium",
+      "reach_basis": null,
+      "status": "open",
+      "score": 21.9,
+      "priority": "medium",
+      "severity": "low",
+      "priority_reason": "impact 0.44, reach 5/5, business importance 5/5, confidence 0.50",
+      "reach": 5,
+      "business_importance": 5,
+      "importance_known": true,
+      "confidence": 0.5,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-006",
+      "code": "noindex_present",
+      "title": "Pages carry noindex",
+      "category": "indexability",
+      "evidence_class": "potential",
+      "detail": null,
+      "affected_count": 3,
+      "affected_total": 28,
+      "affected_urls": [
+        "https://shop.example.com/guides/boot-care",
+        "https://shop.example.com/guides/resoling",
+        "https://shop.example.com/guides/leather-types"
+      ],
+      "scope": {
+        "kind": "scattered",
+        "text": "The affected URLs share no pattern: check them individually."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/guides/boot-care",
+          "observed": "noindex from meta robots",
+          "expected": "no noindex, if this page should appear in search"
+        },
+        {
+          "url": "https://shop.example.com/guides/resoling",
+          "observed": "noindex from meta robots",
+          "expected": "no noindex, if this page should appear in search"
+        },
+        {
+          "url": "https://shop.example.com/guides/leather-types",
+          "observed": "noindex from meta robots",
+          "expected": "no noindex, if this page should appear in search"
+        }
+      ],
+      "source": "crawl",
+      "why": "Noindex removes a page from search. That is right for some pages and serious on others.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Set on purpose for thin or private pages",
+          "Staging setting carried over to production",
+          "SEO plugin rule for a post type or archive",
+          "Header added by server or CDN"
+        ]
+      },
+      "recommendation": "Confirm with the page owner whether each group should be in search. Remove the directive at its source for the pages that should.",
+      "validation": "Fetch the live URL, check meta robots and X-Robots-Tag, then use the URL Inspection live test.",
+      "effort": "low",
+      "risk": "low",
+      "reference": "references/crawlability-indexability.md",
+      "playbook": "references/troubleshooting/excluded-by-noindex.md",
+      "factors": {
+        "search_impact": 4,
+        "crawl_index": 3,
+        "severity": 3
+      },
+      "max_priority": null,
+      "reach_basis": null,
+      "status": "open",
+      "score": 20.3,
+      "priority": "medium",
+      "severity": "medium",
+      "priority_reason": "impact 0.62, reach 3/5, business importance 3/5, confidence 0.50",
+      "reach": 3,
+      "business_importance": 3,
+      "importance_known": true,
+      "confidence": 0.5,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-007",
+      "code": "redirect_chain",
+      "title": "Redirects take several hops",
+      "category": "redirects",
+      "evidence_class": "verified",
+      "detail": null,
+      "affected_count": 1,
+      "affected_total": 28,
+      "affected_urls": [
+        "https://shop.example.com/sale"
+      ],
+      "scope": {
+        "kind": "single",
+        "text": ""
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/sale",
+          "observed": "2 hops: https://shop.example.com/sale -> https://shop.example.com/summer-sale -> https://shop.example.com/boots/",
+          "expected": "one hop to https://shop.example.com/boots/"
+        }
+      ],
+      "source": "crawl",
+      "why": "Each hop adds delay, and Google advises keeping chains ideally at three hops or fewer.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Rules from successive migrations",
+          "Separate rules for protocol, host and path"
+        ]
+      },
+      "recommendation": "Point every old URL straight to the final address and combine host rules into one.",
+      "validation": "Trace the URLs and confirm one hop.",
+      "effort": "low",
+      "risk": "low",
+      "reference": "references/http-status-redirects.md",
+      "playbook": null,
+      "factors": {
+        "search_impact": 2,
+        "crawl_index": 3,
+        "severity": 2
+      },
+      "max_priority": "high",
+      "reach_basis": null,
+      "status": "open",
+      "score": 18.7,
+      "priority": "low",
+      "severity": "low",
+      "priority_reason": "impact 0.31, reach 2/5, business importance 3/5, confidence 1.00",
+      "reach": 2,
+      "business_importance": 3,
+      "importance_known": true,
+      "confidence": 1.0,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-008",
+      "code": "url_parameters_indexable",
+      "title": "Parameter URLs are indexable",
+      "category": "urls",
+      "evidence_class": "potential",
+      "detail": null,
+      "affected_count": 4,
+      "affected_total": 21,
+      "affected_urls": [
+        "https://shop.example.com/boots/?color=red&sort=price",
+        "https://shop.example.com/boots/?color=blue&sort=price",
+        "https://shop.example.com/boots/?color=green&sort=price",
+        "https://shop.example.com/boots/?color=black&sort=price"
+      ],
+      "scope": {
+        "kind": "scattered",
+        "text": "The affected URLs share no pattern: check them individually."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/boots/?color=red&sort=price",
+          "observed": "sort (sort) on an indexable page",
+          "expected": "a canonical to the clean URL, or no crawlable link to it"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=blue&sort=price",
+          "observed": "sort (sort) on an indexable page",
+          "expected": "a canonical to the clean URL, or no crawlable link to it"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=green&sort=price",
+          "observed": "sort (sort) on an indexable page",
+          "expected": "a canonical to the clean URL, or no crawlable link to it"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=black&sort=price",
+          "observed": "sort (sort) on an indexable page",
+          "expected": "a canonical to the clean URL, or no crawlable link to it"
+        }
+      ],
+      "source": "crawl",
+      "why": "Sorted, tracked or searched versions of a page compete with it and use up crawling.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "No canonical to the clean URL",
+          "Filter and sort links are crawlable"
+        ]
+      },
+      "recommendation": "Decide per parameter: canonicalize, stop linking, or block crawling. detect_parameters.py lists each one.",
+      "validation": "Re-crawl and confirm that only intended parameters are indexable.",
+      "effort": "medium",
+      "risk": "medium",
+      "reference": "references/url-architecture.md",
+      "playbook": "references/troubleshooting/index-bloat.md",
+      "factors": {
+        "search_impact": 3,
+        "crawl_index": 4,
+        "severity": 3
+      },
+      "max_priority": null,
+      "reach_basis": null,
+      "status": "open",
+      "score": 16.8,
+      "priority": "low",
+      "severity": "medium",
+      "priority_reason": "impact 0.56, reach 3/5, business importance 2/5, confidence 0.50",
+      "reach": 3,
+      "business_importance": 2,
+      "importance_known": false,
+      "confidence": 0.5,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-009",
+      "code": "link_to_redirect",
+      "title": "Internal links go through redirects",
+      "category": "links",
+      "evidence_class": "verified",
+      "detail": "25 internal link(s) go through a redirect.",
+      "affected_count": 1,
+      "affected_total": 28,
+      "affected_urls": [
+        "https://shop.example.com/sale"
+      ],
+      "scope": {
+        "kind": "single",
+        "text": ""
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/sale",
+          "observed": "linked from https://shop.example.com/ and 24 more",
+          "expected": "link straight to https://shop.example.com/boots/"
+        }
+      ],
+      "source": "crawl",
+      "why": "Direct links are faster and send one consistent signal about the preferred URL.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "URLs changed after the links were written",
+          "Links to http or the other www variant",
+          "Missing or extra trailing slash"
+        ]
+      },
+      "recommendation": "Update links, menus and templates to the final URL.",
+      "validation": "Re-crawl and confirm that no internal link returns 3xx.",
+      "effort": "low",
+      "risk": "low",
+      "reference": "references/http-status-redirects.md",
+      "playbook": null,
+      "factors": {
+        "search_impact": 2,
+        "crawl_index": 2,
+        "severity": 2
+      },
+      "max_priority": "medium",
+      "reach_basis": null,
+      "status": "open",
+      "score": 14.9,
+      "priority": "low",
+      "severity": "low",
+      "priority_reason": "impact 0.25, reach 2/5, business importance 3/5, confidence 1.00",
+      "reach": 2,
+      "business_importance": 3,
+      "importance_known": true,
+      "confidence": 1.0,
+      "dependencies": [
+        "redirect_chain"
+      ]
+    },
+    {
+      "id": "TSA-010",
+      "code": "sitemap_missing_pages",
+      "title": "Indexable pages are missing from the sitemaps",
+      "category": "sitemap",
+      "evidence_class": "recommendation",
+      "detail": null,
+      "affected_count": 1,
+      "affected_total": 21,
+      "affected_urls": [
+        "https://shop.example.com/size-guide"
+      ],
+      "scope": {
+        "kind": "single",
+        "text": ""
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/size-guide",
+          "observed": "indexable, not in any sitemap",
+          "expected": "listed, if it should rank"
+        }
+      ],
+      "source": "sitemap and crawl",
+      "why": "The sitemap cannot help with pages it does not list.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Post type or section excluded",
+          "Pages created outside the CMS"
+        ]
+      },
+      "recommendation": "Add pages that should rank. Question whether the others should be indexable.",
+      "validation": "Run compare_sitemap_crawl.py.",
+      "effort": "low",
+      "risk": "low",
+      "reference": "references/technical-crawling.md",
+      "playbook": "references/troubleshooting/important-urls-not-discovered.md",
+      "factors": {
+        "search_impact": 2,
+        "crawl_index": 3,
+        "severity": 2
+      },
+      "max_priority": "medium",
+      "reach_basis": null,
+      "status": "open",
+      "score": 10.4,
+      "priority": "low",
+      "severity": "low",
+      "priority_reason": "impact 0.31, reach 2/5, business importance 2/5, confidence 0.70",
+      "reach": 2,
+      "business_importance": 2,
+      "importance_known": false,
+      "confidence": 0.7,
+      "dependencies": [
+        "url_parameters_indexable"
+      ]
+    },
+    {
+      "id": "TSA-011",
+      "code": "redirect_temporary",
+      "title": "Temporary redirects where the move looks permanent",
+      "category": "redirects",
+      "evidence_class": "potential",
+      "detail": null,
+      "affected_count": 1,
+      "affected_total": 28,
+      "affected_urls": [
+        "https://shop.example.com/sale"
+      ],
+      "scope": {
+        "kind": "single",
+        "text": ""
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/sale",
+          "observed": "HTTP 302 to https://shop.example.com/summer-sale",
+          "expected": "301 or 308 if the move is permanent"
+        }
+      ],
+      "source": "crawl",
+      "why": "302, 303 and 307 are weak canonical signals, so Google may keep the old URL.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Framework or plugin default",
+          "Redirect added for a test and never changed"
+        ]
+      },
+      "recommendation": "Use 301 or 308 when the move is permanent. Keep 302 or 307 for genuinely temporary moves.",
+      "validation": "Request the URL and check the status code.",
+      "effort": "low",
+      "risk": "low",
+      "reference": "references/http-status-redirects.md",
+      "playbook": null,
+      "factors": {
+        "search_impact": 2,
+        "crawl_index": 2,
+        "severity": 2
+      },
+      "max_priority": "medium",
+      "reach_basis": null,
+      "status": "open",
+      "score": 7.5,
+      "priority": "low",
+      "severity": "low",
+      "priority_reason": "impact 0.25, reach 2/5, business importance 3/5, confidence 0.50",
+      "reach": 2,
+      "business_importance": 3,
+      "importance_known": true,
+      "confidence": 0.5,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-012",
+      "code": "schema_missing_recommended",
+      "title": "Structured data could be more complete",
+      "category": "structured-data",
+      "evidence_class": "recommendation",
+      "detail": null,
+      "affected_count": 7,
+      "affected_total": 24,
+      "affected_urls": [
+        "https://shop.example.com/boots/trail-boot",
+        "https://shop.example.com/boots/city-boot",
+        "https://shop.example.com/boots/winter-boot",
+        "https://shop.example.com/boots/kids-boot",
+        "https://shop.example.com/boots/work-boot",
+        "https://shop.example.com/boots/hiking-boot",
+        "https://shop.example.com/boots/rain-boot"
+      ],
+      "scope": {
+        "kind": "template",
+        "pattern": "/boots/{slug}",
+        "share": 1.0,
+        "text": "7 of 7 affected URLs match /boots/{slug}: look for a cause in that template or route."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/boots/trail-boot",
+          "observed": "Product: aggregateRating, review",
+          "expected": "recommended properties where the information is true and visible"
+        },
+        {
+          "url": "https://shop.example.com/boots/city-boot",
+          "observed": "Product: aggregateRating, review",
+          "expected": "recommended properties where the information is true and visible"
+        },
+        {
+          "url": "https://shop.example.com/boots/winter-boot",
+          "observed": "Product: aggregateRating, review",
+          "expected": "recommended properties where the information is true and visible"
+        },
+        {
+          "url": "https://shop.example.com/boots/kids-boot",
+          "observed": "Product: aggregateRating, review",
+          "expected": "recommended properties where the information is true and visible"
+        },
+        {
+          "url": "https://shop.example.com/boots/work-boot",
+          "observed": "Product: aggregateRating, review",
+          "expected": "recommended properties where the information is true and visible"
+        },
+        {
+          "url": "https://shop.example.com/boots/hiking-boot",
+          "observed": "Product: aggregateRating, review",
+          "expected": "recommended properties where the information is true and visible"
+        },
+        {
+          "url": "https://shop.example.com/boots/rain-boot",
+          "observed": "Product: aggregateRating, review",
+          "expected": "recommended properties where the information is true and visible"
+        }
+      ],
+      "source": "crawl",
+      "why": "Recommended properties can add detail to a rich result, but they are optional.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Data not collected",
+          "Plugin field left empty"
+        ]
+      },
+      "recommendation": "Add only properties that are true and visible on the page.",
+      "validation": "Test in the Rich Results Test.",
+      "effort": "medium",
+      "risk": "low",
+      "reference": "references/structured-data.md",
+      "playbook": "references/troubleshooting/invalid-structured-data.md",
+      "factors": {
+        "search_impact": 2,
+        "crawl_index": 1,
+        "severity": 1
+      },
+      "max_priority": "low",
+      "reach_basis": null,
+      "status": "open",
+      "score": 7.2,
+      "priority": "low",
+      "severity": "low",
+      "priority_reason": "impact 0.12, reach 4/5, business importance 4/5, confidence 0.70",
+      "reach": 4,
+      "business_importance": 4,
+      "importance_known": true,
+      "confidence": 0.7,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-013",
+      "code": "hsts_missing",
+      "title": "No HSTS header",
+      "category": "security",
+      "evidence_class": "recommendation",
+      "detail": null,
+      "affected_count": 1,
+      "affected_total": 24,
+      "affected_urls": [
+        "https://shop.example.com/"
+      ],
+      "scope": {
+        "kind": "site",
+        "text": "This concerns the whole site."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/",
+          "observed": "no Strict-Transport-Security header",
+          "expected": "HSTS once every host works over HTTPS"
+        }
+      ],
+      "source": "crawl",
+      "why": "HSTS lets browsers skip the insecure request. It is a security and speed measure, not a ranking factor.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Header not configured"
+        ]
+      },
+      "recommendation": "Add Strict-Transport-Security with a short max-age first. Raise it once every subdomain works over HTTPS.",
+      "validation": "Check the response header.",
+      "effort": "low",
+      "risk": "medium",
+      "reference": "references/security-seo.md",
+      "playbook": null,
+      "factors": {
+        "search_impact": 1,
+        "crawl_index": 1,
+        "severity": 2
+      },
+      "max_priority": "low",
+      "reach_basis": null,
+      "status": "open",
+      "score": 4.4,
+      "priority": "low",
+      "severity": "low",
+      "priority_reason": "impact 0.06, reach 5/5, business importance 5/5, confidence 0.70",
+      "reach": 5,
+      "business_importance": 5,
+      "importance_known": true,
+      "confidence": 0.7,
+      "dependencies": []
+    },
+    {
+      "id": "TSA-014",
+      "code": "description_missing",
+      "title": "Pages have no meta description",
+      "category": "metadata",
+      "evidence_class": "recommendation",
+      "detail": null,
+      "affected_count": 12,
+      "affected_total": 21,
+      "affected_urls": [
+        "https://shop.example.com/guides/",
+        "https://shop.example.com/about",
+        "https://shop.example.com/contact",
+        "https://shop.example.com/size-guide",
+        "https://shop.example.com/boots/?color=red",
+        "https://shop.example.com/boots/?color=red&sort=price",
+        "https://shop.example.com/boots/?color=blue",
+        "https://shop.example.com/boots/?color=blue&sort=price",
+        "https://shop.example.com/boots/?color=green",
+        "https://shop.example.com/boots/?color=green&sort=price",
+        "https://shop.example.com/boots/?color=black",
+        "https://shop.example.com/boots/?color=black&sort=price"
+      ],
+      "scope": {
+        "kind": "scattered",
+        "text": "The affected URLs share no pattern: check them individually."
+      },
+      "evidence": [
+        {
+          "url": "https://shop.example.com/guides/",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/about",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/contact",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/size-guide",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=red",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=red&sort=price",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=blue",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=blue&sort=price",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=green",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=green&sort=price",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=black",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        },
+        {
+          "url": "https://shop.example.com/boots/?color=black&sort=price",
+          "observed": "no meta description",
+          "expected": "a page-specific summary on pages that earn clicks"
+        }
+      ],
+      "source": "crawl",
+      "why": "Google then builds the snippet from the page. The description is not a ranking factor.",
+      "root_cause": {
+        "status": "hypothesis",
+        "text": null,
+        "candidates": [
+          "Field left empty",
+          "Template without a fallback"
+        ]
+      },
+      "recommendation": "Write descriptions for pages that earn many impressions. Leave the rest to Google.",
+      "validation": "Compare click-through rate for the changed pages over several weeks.",
+      "effort": "medium",
+      "risk": "low",
+      "reference": "references/search-engine-fundamentals.md",
+      "playbook": "references/troubleshooting/duplicate-descriptions.md",
+      "factors": {
+        "search_impact": 1,
+        "crawl_index": 1,
+        "severity": 1
+      },
+      "max_priority": "low",
+      "reach_basis": null,
+      "status": "open",
+      "score": 0.0,
+      "priority": "low",
+      "severity": "low",
+      "priority_reason": "impact 0.00, reach 5/5, business importance 2/5, confidence 0.70",
+      "reach": 5,
+      "business_importance": 2,
+      "importance_known": false,
+      "confidence": 0.7,
+      "dependencies": []
+    }
+  ],
+  "data_sources": [
+    {
+      "name": "Crawl",
+      "status": "used",
+      "detail": "28 URLs, raw HTML"
+    },
+    {
+      "name": "robots.txt",
+      "status": "used",
+      "detail": "HTTP 200: Parsed as served."
+    },
+    {
+      "name": "XML sitemaps",
+      "status": "used",
+      "detail": "1 file(s), 17 URLs"
+    },
+    {
+      "name": "Page importance",
+      "status": "used",
+      "detail": "7 page(s) rated by business value or clicks"
+    },
+    {
+      "name": "Search Console",
+      "status": "not supplied",
+      "detail": "needed for indexing status and Google-selected canonicals"
+    },
+    {
+      "name": "Field performance data",
+      "status": "not supplied",
+      "detail": "needed for Core Web Vitals"
+    },
+    {
+      "name": "Access logs",
+      "status": "not supplied",
+      "detail": "needed to see what Googlebot requests"
+    }
+  ],
+  "limitations": [
+    "The crawl reads raw HTML without running JavaScript. Use scripts/rendering/compare_rendered.py where content depends on scripts."
+  ],
+  "errors": []
+}

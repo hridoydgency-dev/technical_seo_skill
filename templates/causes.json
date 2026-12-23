@@ -1,0 +1,40 @@
+{
+  "canonical_many_to_one": {
+    "root_cause": {
+      "status": "confirmed",
+      "text": "What produces the fault: file, setting, rule or plugin.",
+      "confirmed_by": "The test that proves it, with date and result."
+    },
+    "evidence": [
+      {
+        "url": "https://www.example.com/boots/trail-boot",
+        "observed": "What was seen, word for word",
+        "expected": "What should be there"
+      }
+    ],
+    "evidence_class": "verified",
+    "component": "File, template, plugin or server that has to change",
+    "implementation": "Steps or code for exactly this installation.",
+    "validation": "Command or step, and the result that counts as passed.",
+    "effort": "low",
+    "risk": "low",
+    "business_importance": 5,
+    "dependencies": [
+      "host_not_consolidated"
+    ],
+    "owner": "Team or role",
+    "due": "2027-01-15",
+    "status": "open"
+  },
+  "content_thin": {
+    "status": "accepted",
+    "detail": "Why the owner lives with it, who decided, and when."
+  },
+  "url_parameters_indexable": {
+    "root_cause": {
+      "status": "hypothesis",
+      "text": "The most likely cause, still to be tested."
+    },
+    "recommendation": "The solution that fits this site, if it differs from the general one."
+  }
+}

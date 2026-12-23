@@ -1,0 +1,5 @@
+old_url,new_url,reason,priority,clicks_12_months,external_links,owner,status
+https://old.example.com/,https://www.example.com/,home page,high,,,,planned
+https://old.example.com/shoes/boots.html,https://www.example.com/boots/,same category under a new address,high,,,,planned
+https://old.example.com/shoes/trail-boot-2019.html,https://www.example.com/boots/trail-boot,successor product,medium,,,,planned
+https://old.example.com/press/2014.html,,no successor: answer 410 on purpose,low,,,,planned

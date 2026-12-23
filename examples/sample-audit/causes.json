@@ -1,0 +1,67 @@
+{
+  "canonical_many_to_one": {
+    "evidence": [
+      {"url": "https://shop.example.com/boots/trail-boot", "observed": "templates/product.php, line 4: include 'category-head.php'; that file prints the category address as canonical", "expected": "the product's own address"}
+    ],
+    "root_cause": {
+      "status": "confirmed",
+      "text": "The product template includes the head of the category template, which prints the category address as canonical.",
+      "confirmed_by": "On the staging copy, a separate head for products gave all six products their own canonical. Undoing it brought the fault back."
+    },
+    "component": "templates/product.php",
+    "implementation": "Give the product template its own head and build the canonical from the product's address, without query string:\n\n```php\n<link rel=\"canonical\" href=\"<?= htmlspecialchars('https://shop.example.com/boots/' . rawurlencode($product['slug']), ENT_QUOTES) ?>\">\n```\n\nRecipe with tests and rollback: `references/implementation/html-head.md`.",
+    "owner": "Shop development",
+    "due": "2026-12-08"
+  },
+  "canonical_different_content": {
+    "evidence_class": "verified",
+    "root_cause": {
+      "status": "confirmed",
+      "text": "Same fault as the shared canonical: products name the category page, which has other content.",
+      "confirmed_by": "Both issues list the same six URLs, and the test on staging removed both."
+    },
+    "component": "templates/product.php",
+    "owner": "Shop development",
+    "due": "2026-12-08"
+  },
+  "content_duplicate": {
+    "root_cause": {
+      "status": "confirmed",
+      "text": "The colour links only add a parameter. The category template ignores it and prints the same list, with the parameter address as canonical.",
+      "confirmed_by": "The main text of /boots/ and of all eight parameter addresses is identical in the crawl, and category.php does not read the parameter."
+    },
+    "component": "templates/category.php",
+    "recommendation": "Decide first whether colours will get lists of their own. Until then, print /boots/ as canonical on all parameter addresses and take the links to them out of the page.",
+    "owner": "Shop management",
+    "due": "2027-01-15"
+  },
+  "schema_invalid_value": {
+    "root_cause": {
+      "status": "confirmed",
+      "text": "The template formats the price for readers (129,00) and prints the same text in the structured data.",
+      "confirmed_by": "product.php calls number_format($price, 2, ',', '.') once and uses the result in both places."
+    },
+    "component": "templates/product.php",
+    "owner": "Shop development",
+    "due": "2026-12-08"
+  },
+  "broken_internal_link": {
+    "root_cause": {
+      "status": "confirmed",
+      "text": "The footer links to the size guide, which was deleted together with the old help pages.",
+      "confirmed_by": "The page is in the content backup of 2 November and missing in that of 9 November."
+    },
+    "component": "templates/footer.php and content",
+    "recommendation": "Publish the size guide again under the same address, because visitors look for it on every product page.",
+    "owner": "Content team",
+    "due": "2026-12-15"
+  },
+  "content_thin": {
+    "status": "accepted",
+    "detail": "Reviewed on 1 December: home, category, contact and about pages do their job with little text. The parameter addresses belong to the duplicate content issue."
+  },
+  "hsts_missing": {
+    "status": "accepted",
+    "detail": "Planned together with the new server in spring."
+  }
+}

@@ -1,0 +1,2614 @@
+{
+ "server_error": {
+  "title": "URLs return server errors (5xx)",
+  "category": "status",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google slows crawling when a host returns 5xx and drops URLs that keep failing.",
+  "causes": [
+   "Application exception on one template",
+   "Exhausted database or PHP workers",
+   "Proxy or CDN timeout before the origin answers",
+   "Firewall rule that answers with 503"
+  ],
+  "fix": "Match the failing URLs with the server error log for the same minute, fix the cause on the template or service that fails, and serve planned downtime as 503 with Retry-After.",
+  "validate": "Request the URLs repeatedly, also under normal load, and check that Crawl Stats shows no new 5xx.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/server-errors-5xx.md"
+ },
+ "network_error": {
+  "title": "URLs give no HTTP response",
+  "category": "status",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Google treats timeouts, DNS and TLS failures like server errors.",
+  "causes": [
+   "DNS record missing or slow",
+   "Expired or incomplete TLS certificate",
+   "Firewall drops the connection",
+   "Server overloaded"
+  ],
+  "fix": "Find the layer that fails (DNS, TLS, connection, response) with curl -v from two networks, then fix it there.",
+  "validate": "Request the URLs from two networks and check host status in Crawl Stats.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/server-errors-5xx.md"
+ },
+ "client_error": {
+  "title": "URLs return client errors (4xx)",
+  "category": "status",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "A 4xx removes the URL from the index, which is right for removed pages and wrong for pages that moved.",
+  "causes": [
+   "Page deleted or renamed without a redirect",
+   "Routing or rewrite rule broken by a release",
+   "Access restriction added"
+  ],
+  "fix": "Decide per URL: restore it, redirect it to its closest replacement, or keep the 404/410 and remove links to it.",
+  "validate": "Request the URLs again and re-crawl the pages that linked to them.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/unexpected-404s.md"
+ },
+ "broken_internal_link": {
+  "title": "Internal links point to error pages",
+  "category": "links",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Visitors and crawlers reach a dead end, and the link passes nothing to a live page.",
+  "causes": [
+   "Page removed or renamed without updating links",
+   "Typo in a template or menu",
+   "Relative link resolved from the wrong folder"
+  ],
+  "fix": "Update each link to the live URL. Redirect the old address as well when other sites link to it.",
+  "validate": "Re-crawl and confirm that no internal link returns 4xx or 5xx.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/unexpected-404s.md"
+ },
+ "redirect_loop": {
+  "title": "Redirects never reach a page",
+  "category": "redirects",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "A loop makes the URL unreachable for people and crawlers.",
+  "causes": [
+   "Application and CDN force opposite protocols or hosts",
+   "Two redirect rules that undo each other",
+   "Cookie or language redirect that never settles"
+  ],
+  "fix": "List which layer sends each hop (CDN, web server, application, plugin) and remove the rule that sends traffic back.",
+  "validate": "Trace the URL without cookies and confirm one hop to a 200 page.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/redirect-loops.md"
+ },
+ "redirect_bad_location": {
+  "title": "Redirects have no valid target",
+  "category": "redirects",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "A redirect without a usable Location header cannot be followed.",
+  "causes": [
+   "Empty target in the redirect table",
+   "Relative or malformed URL built by code"
+  ],
+  "fix": "Correct the target in the rule that produces the redirect.",
+  "validate": "Request the URL and check the Location header.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/redirect-loops.md"
+ },
+ "redirect_to_error": {
+  "title": "Redirects end at an error page",
+  "category": "redirects",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "The old URL loses its signals because the target cannot be indexed.",
+  "causes": [
+   "Target removed after the redirect was created",
+   "Wrong mapping during a migration"
+  ],
+  "fix": "Point the redirect to the closest live equivalent, or return 410 when none exists.",
+  "validate": "Trace the URL and confirm that the last response is 200.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/unexpected-404s.md"
+ },
+ "redirect_chain": {
+  "title": "Redirects take several hops",
+  "category": "redirects",
+  "impact": [
+   2,
+   3,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "high",
+  "why": "Each hop adds delay, and Google advises keeping chains ideally at three hops or fewer.",
+  "causes": [
+   "Rules from successive migrations",
+   "Separate rules for protocol, host and path"
+  ],
+  "fix": "Point every old URL straight to the final address and combine host rules into one.",
+  "validate": "Trace the URLs and confirm one hop.",
+  "reference": "references/http-status-redirects.md"
+ },
+ "redirect_https_to_http": {
+  "title": "Redirects lead from https to http",
+  "category": "redirects",
+  "impact": [
+   3,
+   3,
+   4
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Visitors leave the secure address, and the http URL competes with the https one as canonical.",
+  "causes": [
+   "Application behind a proxy or CDN does not know that the visitor used https",
+   "Site address still set to http in the CMS",
+   "Old rule with a hard-coded http target"
+  ],
+  "fix": "Pass the original protocol to the application (X-Forwarded-Proto) or correct the site address, so that redirects keep https.",
+  "validate": "Trace the URLs again and confirm that every hop stays on https.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/redirect-loops.md"
+ },
+ "redirect_temporary": {
+  "title": "Temporary redirects where the move looks permanent",
+  "category": "redirects",
+  "impact": [
+   2,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "max_priority": "medium",
+  "why": "302, 303 and 307 are weak canonical signals, so Google may keep the old URL.",
+  "causes": [
+   "Framework or plugin default",
+   "Redirect added for a test and never changed"
+  ],
+  "fix": "Use 301 or 308 when the move is permanent. Keep 302 or 307 for genuinely temporary moves.",
+  "validate": "Request the URL and check the status code.",
+  "reference": "references/http-status-redirects.md"
+ },
+ "redirect_meta_refresh": {
+  "title": "Meta refresh used as a redirect",
+  "category": "redirects",
+  "impact": [
+   2,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Google understands an instant meta refresh, but it is slower than a server redirect and breaks the back button.",
+  "causes": [
+   "No access to server configuration",
+   "Static host without redirect support"
+  ],
+  "fix": "Replace it with a server-side 301 or 308 where the host supports one.",
+  "validate": "Request the URL and confirm a 301 or 308 without a page body.",
+  "reference": "references/http-status-redirects.md"
+ },
+ "redirect_to_home": {
+  "title": "Many old URLs redirect to the home page",
+  "category": "redirects",
+  "impact": [
+   4,
+   3,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Google may treat mass redirects to the home page as soft 404s, so the old signals are lost.",
+  "causes": [
+   "Catch-all rule from a migration",
+   "Plugin that sends every 404 to the home page"
+  ],
+  "fix": "Map each old URL to its closest equivalent. Return 404 or 410 when nothing equivalent exists.",
+  "validate": "Check the redirect map with validate_redirect_map.py.",
+  "reference": "references/migrations.md",
+  "playbook": "references/troubleshooting/migration-traffic-loss.md"
+ },
+ "link_to_redirect": {
+  "title": "Internal links go through redirects",
+  "category": "links",
+  "impact": [
+   2,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Direct links are faster and send one consistent signal about the preferred URL.",
+  "causes": [
+   "URLs changed after the links were written",
+   "Links to http or the other www variant",
+   "Missing or extra trailing slash"
+  ],
+  "fix": "Update links, menus and templates to the final URL.",
+  "validate": "Re-crawl and confirm that no internal link returns 3xx.",
+  "reference": "references/http-status-redirects.md"
+ },
+ "slow_response": {
+  "title": "Server responds slowly",
+  "category": "performance",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Slow responses limit how fast Google crawls and leave less time for a good LCP.",
+  "causes": [
+   "No page cache",
+   "Slow database queries",
+   "Distance between test location and server"
+  ],
+  "fix": "Measure from several locations first. Then cache HTML, fix slow queries, or serve through a CDN.",
+  "validate": "Compare time to first byte before and after, using field data where available.",
+  "reference": "references/core-web-vitals.md",
+  "playbook": "references/troubleshooting/poor-core-web-vitals.md"
+ },
+ "redirect_map_failure": {
+  "title": "Redirect map entries do not behave as planned",
+  "category": "migration",
+  "impact": [
+   5,
+   4,
+   4
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Each failed mapping loses the signals and visitors of the old URL.",
+  "causes": [
+   "Rule missing or shadowed by an earlier rule",
+   "Target renamed after the map was made",
+   "Chain between old rules"
+  ],
+  "fix": "Fix the rule or the map entry, then test the complete map again before launch.",
+  "validate": "Run validate_redirect_map.py until every row reports ok.",
+  "reference": "references/migrations.md",
+  "playbook": "references/troubleshooting/migration-traffic-loss.md"
+ },
+ "host_not_consolidated": {
+  "title": "Several host or protocol variants answer",
+  "category": "redirects",
+  "impact": [
+   4,
+   3,
+   4
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "site_level": true,
+  "why": "The same site at several addresses splits signals and lets Google choose which one to show.",
+  "causes": [
+   "Redirect missing for one variant",
+   "Second server or CDN configuration without the rule"
+  ],
+  "fix": "Redirect every variant with one 301 to the preferred https address.",
+  "validate": "Run check_host_variants.py and confirm that all variants end at one URL in one hop.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "missing_page_not_404": {
+  "title": "Missing pages do not return 404",
+  "category": "status",
+  "impact": [
+   3,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "site_level": true,
+  "why": "Any mistyped URL becomes a crawlable page, which feeds soft 404s and index bloat.",
+  "causes": [
+   "Single-page app that answers 200 for every route",
+   "Catch-all redirect to the home page",
+   "Error template sent with status 200"
+  ],
+  "fix": "Return 404 or 410 for unknown URLs. In a single-page app, set the status on the server.",
+  "validate": "Request a random URL and confirm 404.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/soft-404.md"
+ },
+ "noindex_present": {
+  "title": "Pages carry noindex",
+  "category": "indexability",
+  "impact": [
+   4,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Noindex removes a page from search. That is right for some pages and serious on others.",
+  "causes": [
+   "Set on purpose for thin or private pages",
+   "Staging setting carried over to production",
+   "SEO plugin rule for a post type or archive",
+   "Header added by server or CDN"
+  ],
+  "fix": "Confirm with the page owner whether each group should be in search. Remove the directive at its source for the pages that should.",
+  "validate": "Fetch the live URL, check meta robots and X-Robots-Tag, then use the URL Inspection live test.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/excluded-by-noindex.md"
+ },
+ "directive_unseen": {
+  "title": "Robots.txt hides an indexing directive",
+  "category": "indexability",
+  "impact": [
+   3,
+   4,
+   3
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Google cannot read noindex or a canonical on a URL it may not crawl, so the URL can stay indexed.",
+  "causes": [
+   "Disallow rule and noindex added by different people",
+   "Attempt to remove pages with both methods"
+  ],
+  "fix": "To remove pages, allow crawling until noindex is processed. To save crawling, keep the disallow and accept that bare URLs may appear.",
+  "validate": "Check robots.txt for the URL, then watch the page indexing status.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/blocked-by-robots.md"
+ },
+ "directive_conflict": {
+  "title": "Noindex and a canonical to another page are combined",
+  "category": "indexability",
+  "impact": [
+   2,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "One tag says drop this page, the other says merge it. Google does not define which one wins.",
+  "causes": [
+   "Plugin adds noindex to pages that a theme canonicalizes"
+  ],
+  "fix": "Use the canonical for duplicates and noindex for pages that should not appear. Do not use both.",
+  "validate": "Re-crawl the URLs and confirm one signal per page.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/excluded-by-noindex.md"
+ },
+ "robots_meta_unknown": {
+  "title": "Robots directives are not recognised",
+  "category": "indexability",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "An unknown directive is ignored, so a page meant to be excluded stays eligible.",
+  "causes": [
+   "Typing error such as no-index",
+   "Directive that no search engine supports"
+  ],
+  "fix": "Replace it with a documented directive such as noindex, nofollow or nosnippet.",
+  "validate": "Fetch the page and compare the directive with the documented list.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/excluded-by-noindex.md"
+ },
+ "page_nofollow": {
+  "title": "Indexable pages block their own links",
+  "category": "links",
+  "impact": [
+   2,
+   3,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "A page-level nofollow stops links on the page from being used for discovery.",
+  "causes": [
+   "Plugin default for an archive or post type",
+   "Old attempt to steer link value"
+  ],
+  "fix": "Remove nofollow from indexable pages. Use rel attributes on single links that need them.",
+  "validate": "Re-crawl and check the robots directives.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/important-urls-not-discovered.md"
+ },
+ "robots_blocked_linked": {
+  "title": "Linked or listed URLs are blocked by robots.txt",
+  "category": "robots",
+  "impact": [
+   3,
+   3,
+   2
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "potential",
+  "why": "Google cannot read the content of these pages, although it may still index the bare URL.",
+  "causes": [
+   "Deliberate block of filters, cart or search",
+   "Rule that matches more than intended",
+   "Leftover rule from staging"
+  ],
+  "fix": "Confirm that each blocked pattern is intended. Narrow the rule when it catches pages that should rank.",
+  "validate": "Test the URLs with parse_robots.py and the URL Inspection live test.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/blocked-by-robots.md"
+ },
+ "robots_blocks_site": {
+  "title": "Robots.txt blocks Googlebot from the site",
+  "category": "robots",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "site_level": true,
+  "why": "Google cannot crawl any page, so content stops updating and pages lose visibility.",
+  "causes": [
+   "Staging robots.txt deployed to production",
+   "Disallow: / added during maintenance"
+  ],
+  "fix": "Restore a robots.txt that allows the public pages. Protect staging with a password instead.",
+  "validate": "Fetch robots.txt, test key URLs with parse_robots.py, then check the robots.txt report in Search Console.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/blocked-by-robots.md"
+ },
+ "robots_unreachable": {
+  "title": "Robots.txt cannot be fetched",
+  "category": "robots",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "site_level": true,
+  "why": "Google stops crawling a site for 12 hours when robots.txt returns 5xx, 429 or no response.",
+  "causes": [
+   "Application error on that route",
+   "Firewall or rate limit",
+   "Maintenance mode that covers robots.txt"
+  ],
+  "fix": "Serve robots.txt as a static file that does not depend on the application, with status 200 or 404.",
+  "validate": "Fetch it repeatedly and check the robots.txt report in Search Console.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/unexpected-googlebot-behavior.md"
+ },
+ "robots_syntax": {
+  "title": "Robots.txt contains lines that do not work as written",
+  "category": "robots",
+  "impact": [
+   2,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "site_level": true,
+  "why": "Rules that are ignored or misread leave pages blocked or open without anyone noticing.",
+  "causes": [
+   "Typing error",
+   "Directive Google does not support, such as noindex",
+   "Rule placed before any user agent line"
+  ],
+  "fix": "Correct the reported lines after checking which URLs each rule should match.",
+  "validate": "Run parse_robots.py with sample URLs before and after the change.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/blocked-by-robots.md"
+ },
+ "robots_blocks_resources": {
+  "title": "Robots.txt blocks files needed for rendering",
+  "category": "robots",
+  "impact": [
+   4,
+   3,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "site_level": true,
+  "why": "Google cannot load blocked scripts or styles, so it may see an incomplete page.",
+  "causes": [
+   "Broad disallow of an assets or plugin folder",
+   "Old rule for wp-includes"
+  ],
+  "fix": "Allow the CSS, JavaScript and API paths that public pages need.",
+  "validate": "Test the resource URLs with parse_robots.py and view the rendered page in URL Inspection.",
+  "reference": "references/javascript-seo.md",
+  "playbook": "references/troubleshooting/javascript-content-not-rendered.md"
+ },
+ "soft_404": {
+  "title": "Pages look like errors but return 200",
+  "category": "indexability",
+  "impact": [
+   4,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Google excludes such pages and keeps spending crawls on them.",
+  "causes": [
+   "Error template sent with status 200",
+   "Empty category or search result",
+   "Product removed but its page kept"
+  ],
+  "fix": "Return 404 or 410 for missing content. Add real content where the page should exist.",
+  "validate": "Check the status with check_status.py, then validate the fix in Search Console.",
+  "reference": "references/http-status-redirects.md",
+  "playbook": "references/troubleshooting/soft-404.md"
+ },
+ "html_too_large": {
+  "title": "HTML exceeds 2 MB",
+  "category": "indexability",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Googlebot stops reading an HTML file after 2 MB, so later content and links are not indexed.",
+  "causes": [
+   "Inlined images, styles or application state",
+   "Very long product or listing pages"
+  ],
+  "fix": "Move inlined data to separate files and paginate long lists. Keep the head and main content first.",
+  "validate": "Measure the uncompressed HTML size after the change.",
+  "reference": "references/search-engine-fundamentals.md"
+ },
+ "content_requires_js": {
+  "title": "Raw HTML has no content without JavaScript",
+  "category": "rendering",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "high",
+  "risk": "medium",
+  "evidence_class": "potential",
+  "why": "Google can render JavaScript, but later and not always. Most other crawlers do not render it.",
+  "causes": [
+   "Client-side rendering without server output",
+   "Server rendering disabled or failing"
+  ],
+  "fix": "Render the main content, links and metadata on the server or at build time.",
+  "validate": "Run compare_rendered.py and confirm that the raw HTML holds the main content.",
+  "reference": "references/javascript-seo.md",
+  "playbook": "references/troubleshooting/javascript-content-not-rendered.md"
+ },
+ "canonical_missing": {
+  "title": "Indexable pages declare no canonical",
+  "category": "canonical",
+  "impact": [
+   2,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "medium",
+  "why": "Without a declared canonical Google chooses alone, which matters when parameters or variants exist.",
+  "causes": [
+   "Theme or template without the tag",
+   "Plugin output removed"
+  ],
+  "fix": "Add a self-referencing absolute canonical to indexable templates.",
+  "validate": "Re-crawl and confirm one canonical per page.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/duplicate-no-user-canonical.md"
+ },
+ "canonical_multiple": {
+  "title": "Pages declare conflicting canonicals",
+  "category": "canonical",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Conflicting canonicals state no clear preference, so Google may ignore all of them.",
+  "causes": [
+   "Theme and SEO plugin both print a canonical",
+   "Tag manager adds a second one",
+   "HTTP header and HTML disagree"
+  ],
+  "fix": "Keep one source for the canonical and remove the others.",
+  "validate": "Fetch the page and count canonical tags in the HTML and the Link header.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_invalid": {
+  "title": "Canonical values cannot be used",
+  "category": "canonical",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google ignores an empty or malformed canonical, one with a fragment, or one with extra attributes.",
+  "causes": [
+   "Template variable was empty",
+   "Relative path built incorrectly",
+   "hreflang or media attribute on the same tag"
+  ],
+  "fix": "Print one absolute URL without a fragment or extra attributes.",
+  "validate": "Re-crawl and check the resolved canonical.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/duplicate-no-user-canonical.md"
+ },
+ "canonical_outside_head": {
+  "title": "Canonical is outside the document head",
+  "category": "canonical",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "An element that is not allowed in the head ends it early. Google ignores a canonical in the body.",
+  "causes": [
+   "Script or plugin prints a div or img in the head",
+   "Tag manager noscript placed too high",
+   "Stray text before the tag"
+  ],
+  "fix": "Move the offending element into the body, or move the canonical above it.",
+  "validate": "Parse the page again and confirm that the canonical is in the head.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/duplicate-no-user-canonical.md"
+ },
+ "canonical_head_risk": {
+  "title": "Canonical follows a noscript block that can end the head",
+  "category": "canonical",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "max_priority": "medium",
+  "why": "A parser without scripting ends the head at an image or iframe inside noscript, so later tags may be ignored.",
+  "causes": [
+   "Tag manager or pixel noscript code pasted into the head"
+  ],
+  "fix": "Place title, canonical, robots and hreflang before the block, or move the noscript code into the body.",
+  "validate": "Check the Google-selected and user-declared canonical in URL Inspection.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/duplicate-no-user-canonical.md"
+ },
+ "canonical_relative": {
+  "title": "Canonicals use relative URLs",
+  "category": "canonical",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "Relative canonicals work, but one wrong base path or staging host silently changes the target.",
+  "causes": [
+   "Template prints a path instead of the full URL"
+  ],
+  "fix": "Print absolute URLs with protocol and host.",
+  "validate": "Fetch the page and check the tag.",
+  "reference": "references/canonicalization.md"
+ },
+ "canonical_cross_domain": {
+  "title": "Canonicals point to another domain",
+  "category": "canonical",
+  "impact": [
+   4,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "The page asks Google to index another site instead of this one.",
+  "causes": [
+   "Copied template or content",
+   "Staging or old domain left in the settings",
+   "Deliberate choice for a copy"
+  ],
+  "fix": "Confirm whether the page is a copy. If it is original, make the canonical self-referencing.",
+  "validate": "Fetch the page and check the canonical host.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_to_http": {
+  "title": "Canonicals point from https to http",
+  "category": "canonical",
+  "impact": [
+   3,
+   3,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "The tag contradicts the redirect to https and can hold the insecure URL in the index.",
+  "causes": [
+   "Site address still set to http",
+   "Proxy hides the protocol from the application"
+  ],
+  "fix": "Set the site address to https and pass the protocol header from the proxy.",
+  "validate": "Fetch the page and check the canonical protocol.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_to_error": {
+  "title": "Canonicals point to pages that fail",
+  "category": "canonical",
+  "impact": [
+   5,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google cannot index the page the canonical names, so the content may drop out or be merged wrongly.",
+  "causes": [
+   "Target deleted or renamed",
+   "Wrong pattern in the template"
+  ],
+  "fix": "Point the canonical to a live page. Usually that is the page itself.",
+  "validate": "Request each canonical target and confirm 200.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_to_redirect": {
+  "title": "Canonicals point to redirects",
+  "category": "canonical",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "A canonical should name the final URL. A redirecting target sends mixed signals.",
+  "causes": [
+   "URL changed after the template was written",
+   "Trailing slash or host mismatch"
+  ],
+  "fix": "Print the final URL that the redirect leads to.",
+  "validate": "Request each canonical target and confirm 200 without a redirect.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_to_noindex": {
+  "title": "Canonicals point to noindex pages",
+  "category": "canonical",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "The page names a target that asks not to be indexed, so neither may appear.",
+  "causes": [
+   "Noindex added to the main version",
+   "Canonical pattern points to an archive"
+  ],
+  "fix": "Remove noindex from the target or change the canonical, depending on which page should rank.",
+  "validate": "Re-crawl both pages and confirm that the target is indexable.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/excluded-by-noindex.md"
+ },
+ "canonical_to_blocked": {
+  "title": "Canonicals point to URLs blocked by robots.txt",
+  "category": "canonical",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Google cannot read the page that the canonical names.",
+  "causes": [
+   "Robots rule broader than intended"
+  ],
+  "fix": "Allow crawling of the canonical target or change the canonical.",
+  "validate": "Test the target with parse_robots.py.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/blocked-by-robots.md"
+ },
+ "canonical_chain": {
+  "title": "Canonicals form a chain",
+  "category": "canonical",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Page A names B, and B names C. Google may stop at the wrong page.",
+  "causes": [
+   "Successive template or URL changes"
+  ],
+  "fix": "Point every page straight to the last URL of the chain.",
+  "validate": "Run check_canonicals.py and confirm that no chain remains.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_loop": {
+  "title": "Canonicals point at each other",
+  "category": "canonical",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "No page in the group claims to be the original, so the declarations contradict each other.",
+  "causes": [
+   "Two templates that each defer to the other",
+   "Variant and parent logic swapped"
+  ],
+  "fix": "Choose one page of the group and point all of them, itself included, to it.",
+  "validate": "Run check_canonicals.py and confirm that the target is self-referencing.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_different_content": {
+  "title": "Canonicals point to pages with different content",
+  "category": "canonical",
+  "impact": [
+   4,
+   3,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "A canonical is for duplicates. When the content differs Google may ignore it, or this page loses its place in search.",
+  "causes": [
+   "Paginated or filtered pages canonicalized to page 1",
+   "Template prints a fixed canonical"
+  ],
+  "fix": "Make unique pages self-referencing. Use the canonical only for duplicates.",
+  "validate": "Compare Google-selected and declared canonicals in URL Inspection.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "canonical_many_to_one": {
+  "title": "Many different pages share one canonical",
+  "category": "canonical",
+  "impact": [
+   5,
+   4,
+   5
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "If Google follows the tag, all these pages disappear from search in favour of one.",
+  "causes": [
+   "Hard-coded canonical in a layout",
+   "Framework metadata inherited from the root layout",
+   "Plugin setting applied to a whole post type"
+  ],
+  "fix": "Generate the canonical from each page's own URL.",
+  "validate": "Re-crawl the template and confirm self-referencing canonicals.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "title_missing": {
+  "title": "Pages have no title",
+  "category": "metadata",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google has to invent a title link, and visitors see a poor label in results and tabs.",
+  "causes": [
+   "Template without a title",
+   "Title set only by JavaScript"
+  ],
+  "fix": "Add a title that describes the page.",
+  "validate": "Re-crawl and confirm that every indexable page has one title.",
+  "reference": "references/search-engine-fundamentals.md",
+  "playbook": "references/troubleshooting/duplicate-titles.md"
+ },
+ "title_multiple": {
+  "title": "Pages have more than one title element",
+  "category": "metadata",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Two titles make it unclear which one search engines will use.",
+  "causes": [
+   "Theme and SEO plugin both print a title"
+  ],
+  "fix": "Remove one source. In WordPress, let the theme declare title-tag support.",
+  "validate": "Fetch the page and count title elements.",
+  "reference": "references/search-engine-fundamentals.md",
+  "playbook": "references/troubleshooting/duplicate-titles.md"
+ },
+ "title_duplicate": {
+  "title": "Indexable pages share the same title",
+  "category": "metadata",
+  "impact": [
+   3,
+   2,
+   2
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "high",
+  "why": "Same titles make pages hard to tell apart and can reveal duplicate pages.",
+  "causes": [
+   "Missing variable in the template",
+   "Several URLs for one page",
+   "Paginated series"
+  ],
+  "fix": "First check whether the pages themselves are duplicates. Then add what makes each page different.",
+  "validate": "Run find_duplicates.py and confirm that the groups are gone.",
+  "reference": "references/search-engine-fundamentals.md",
+  "playbook": "references/troubleshooting/duplicate-titles.md"
+ },
+ "title_long": {
+  "title": "Titles are likely to be cut off",
+  "category": "metadata",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "Google sets no limit, but it shortens long titles to fit the screen.",
+  "causes": [
+   "Brand or category text added to every title"
+  ],
+  "fix": "Put the distinguishing words first. Shorten only where that improves the title.",
+  "validate": "Look at how the title appears in results for real queries.",
+  "reference": "references/search-engine-fundamentals.md"
+ },
+ "description_missing": {
+  "title": "Pages have no meta description",
+  "category": "metadata",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "Google then builds the snippet from the page. The description is not a ranking factor.",
+  "causes": [
+   "Field left empty",
+   "Template without a fallback"
+  ],
+  "fix": "Write descriptions for pages that earn many impressions. Leave the rest to Google.",
+  "validate": "Compare click-through rate for the changed pages over several weeks.",
+  "reference": "references/search-engine-fundamentals.md",
+  "playbook": "references/troubleshooting/duplicate-descriptions.md"
+ },
+ "description_duplicate": {
+  "title": "Pages share the same meta description",
+  "category": "metadata",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "A repeated description says nothing about the page, so Google usually replaces it.",
+  "causes": [
+   "Site-wide fallback text"
+  ],
+  "fix": "Remove the fallback or generate page-specific text.",
+  "validate": "Run find_duplicates.py again.",
+  "reference": "references/search-engine-fundamentals.md",
+  "playbook": "references/troubleshooting/duplicate-descriptions.md"
+ },
+ "h1_missing": {
+  "title": "Pages have no H1",
+  "category": "metadata",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "A visible main heading helps readers and assistive technology. Google does not require it.",
+  "causes": [
+   "Heading styled as a div",
+   "Logo or image used instead of text"
+  ],
+  "fix": "Mark the visible page heading up as H1.",
+  "validate": "Re-crawl and check the heading list.",
+  "reference": "references/accessibility-overlap.md"
+ },
+ "lang_missing": {
+  "title": "HTML has no language attribute",
+  "category": "metadata",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "Screen readers need it to choose a voice. Google does not use it to detect the language.",
+  "causes": [
+   "Template without the attribute"
+  ],
+  "fix": "Add the page language to the html element.",
+  "validate": "Fetch the page and check the attribute.",
+  "reference": "references/accessibility-overlap.md"
+ },
+ "viewport_missing": {
+  "title": "Pages have no viewport meta tag",
+  "category": "metadata",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Phones then show a shrunken desktop layout. Google indexes the mobile view.",
+  "causes": [
+   "Old or custom template"
+  ],
+  "fix": "Add width=device-width, initial-scale=1 and check the layout on a phone.",
+  "validate": "Open the page in device mode in DevTools.",
+  "reference": "references/mobile-seo.md"
+ },
+ "content_thin": {
+  "title": "Pages have very little main content",
+  "category": "content",
+  "impact": [
+   3,
+   3,
+   2
+  ],
+  "effort": "high",
+  "risk": "low",
+  "evidence_class": "potential",
+  "max_priority": "medium",
+  "why": "Pages that offer little of their own are often crawled and then left out of the index.",
+  "causes": [
+   "Empty category or tag page",
+   "Content loaded by JavaScript",
+   "Template with only an image or form"
+  ],
+  "fix": "Judge the page, not the word count: complete it, merge it with a stronger page, or keep it out of the index.",
+  "validate": "Check the page indexing status of the group after Google has crawled it again.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/crawled-not-indexed.md"
+ },
+ "content_duplicate": {
+  "title": "Several indexable URLs have identical content",
+  "category": "content",
+  "impact": [
+   4,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Google indexes one of them and may not choose the one you want.",
+  "causes": [
+   "Parameters, letter case or slashes create extra URLs",
+   "Same page in several categories",
+   "Printer or tracking versions"
+  ],
+  "fix": "Choose one URL per piece of content. Redirect the others, or canonicalize them if they must stay reachable.",
+  "validate": "Run find_duplicates.py and compare Google-selected canonicals in URL Inspection.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/duplicate-no-user-canonical.md"
+ },
+ "content_near_duplicate": {
+  "title": "Several indexable URLs have nearly the same content",
+  "category": "content",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "high",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Google may cluster these pages and show only one.",
+  "causes": [
+   "Location or variant pages with swapped names",
+   "Boilerplate longer than the unique text"
+  ],
+  "fix": "Add information that differs per page, or merge the pages into one.",
+  "validate": "Compare the pages again and check their indexing status.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/duplicate-no-user-canonical.md"
+ },
+ "image_alt_missing": {
+  "title": "Images have no alt attribute",
+  "category": "images",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Screen readers cannot describe the image, and image search loses its main text clue.",
+  "causes": [
+   "Field left empty in the media library",
+   "Template prints img without alt"
+  ],
+  "fix": "Describe informative images. Give decorative ones an empty alt.",
+  "validate": "Run check_image_alt.py again.",
+  "reference": "references/accessibility-overlap.md"
+ },
+ "image_dimensions_missing": {
+  "title": "Images have no width and height",
+  "category": "images",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "max_priority": "medium",
+  "why": "The browser cannot reserve space, so content can shift while images load.",
+  "causes": [
+   "Template prints img without dimensions",
+   "Image inserted by script"
+  ],
+  "fix": "Add width and height attributes, or set aspect-ratio in CSS.",
+  "validate": "Check CLS in field data and layout shifts in DevTools.",
+  "reference": "references/core-web-vitals.md",
+  "playbook": "references/troubleshooting/poor-core-web-vitals.md"
+ },
+ "schema_invalid_json": {
+  "title": "JSON-LD cannot be read",
+  "category": "structured-data",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Search engines ignore a block that does not parse, so its rich result is lost.",
+  "causes": [
+   "Unescaped quote or line break in a content field",
+   "Trailing comma in a template",
+   "Block cut off by a cache or minifier"
+  ],
+  "fix": "Build the JSON with an encoder instead of string concatenation.",
+  "validate": "Run validate_structured_data.py and the Rich Results Test.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "schema_missing_required": {
+  "title": "Structured data lacks required properties",
+  "category": "structured-data",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Without the required properties the item is not eligible for the rich result.",
+  "causes": [
+   "Empty product or article field",
+   "Plugin not connected to the data",
+   "Two blocks that each hold half of the data"
+  ],
+  "fix": "Fill the properties from the real data shown on the page. Never invent values such as ratings.",
+  "validate": "Test in the Rich Results Test, then watch the matching Search Console report.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "schema_invalid_value": {
+  "title": "Structured data values have the wrong format",
+  "category": "structured-data",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "A badly formatted date, price or URL can make the property unusable.",
+  "causes": [
+   "Localized number or date format",
+   "Relative URLs",
+   "Currency symbol in the price"
+  ],
+  "fix": "Print ISO 8601 dates, plain decimal prices and absolute URLs.",
+  "validate": "Run validate_structured_data.py and the Rich Results Test.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "schema_missing_recommended": {
+  "title": "Structured data could be more complete",
+  "category": "structured-data",
+  "impact": [
+   2,
+   1,
+   1
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "Recommended properties can add detail to a rich result, but they are optional.",
+  "causes": [
+   "Data not collected",
+   "Plugin field left empty"
+  ],
+  "fix": "Add only properties that are true and visible on the page.",
+  "validate": "Test in the Rich Results Test.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "schema_retired_feature": {
+  "title": "Markup targets a retired rich result",
+  "category": "structured-data",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "Google no longer shows this result type. The markup does no harm but earns nothing.",
+  "causes": [
+   "Advice or plugin from before the change"
+  ],
+  "fix": "Stop investing in it. Removing it is optional.",
+  "validate": "No validation needed. Do not expect a change in search.",
+  "reference": "references/structured-data.md"
+ },
+ "schema_conflict": {
+  "title": "One entity is described several times",
+  "category": "structured-data",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Conflicting prices, ratings or names make it unclear which data to use.",
+  "causes": [
+   "Theme, plugin and review widget each print markup"
+  ],
+  "fix": "Choose one source and switch the others off, or connect them with one @id.",
+  "validate": "Fetch the page and confirm one object per entity.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "schema_policy_risk": {
+  "title": "Markup may break Google's guidelines",
+  "category": "structured-data",
+  "impact": [
+   3,
+   1,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Markup that is self-serving or not visible to users can lead to a manual action against rich results.",
+  "causes": [
+   "Own reviews marked up on a business page",
+   "Hidden or outdated values",
+   "Template reused with the wrong name"
+  ],
+  "fix": "Remove markup that visitors cannot see or that rates your own business.",
+  "validate": "Compare each value with the visible page and check the Manual actions report.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "schema_expired_job": {
+  "title": "Expired jobs still carry JobPosting markup",
+  "category": "structured-data",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google asks for expired jobs to be removed. Keeping them can cause a manual action.",
+  "causes": [
+   "No automation when a job is filled"
+  ],
+  "fix": "Remove the markup, return 404 or 410, or set validThrough in the past and confirm that the job disappears.",
+  "validate": "Test the page in the Rich Results Test.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "hreflang_invalid_code": {
+  "title": "Hreflang uses invalid codes",
+  "category": "international",
+  "impact": [
+   4,
+   2,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google ignores an annotation whose language or region code is not valid.",
+  "causes": [
+   "UK instead of GB",
+   "Country code used as a language",
+   "Underscore instead of a hyphen"
+  ],
+  "fix": "Use an ISO 639-1 language, optionally with an ISO 3166-1 region, such as en-GB.",
+  "validate": "Run check_hreflang.py again.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_invalid_url": {
+  "title": "Hreflang targets are not valid URLs",
+  "category": "international",
+  "impact": [
+   3,
+   2,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "An annotation without a usable address is ignored.",
+  "causes": [
+   "Relative or empty URL in the template"
+  ],
+  "fix": "Print full URLs with protocol and host.",
+  "validate": "Run check_hreflang.py again.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_outside_head": {
+  "title": "Hreflang tags are outside the head",
+  "category": "international",
+  "impact": [
+   4,
+   2,
+   4
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google reads hreflang only in the head, the HTTP header or the sitemap.",
+  "causes": [
+   "An element that is not allowed in the head ends it early"
+  ],
+  "fix": "Fix the head markup or move the annotations to the sitemap.",
+  "validate": "Parse the page again and confirm that the tags are in the head.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_conflict": {
+  "title": "One hreflang code points to several URLs",
+  "category": "international",
+  "impact": [
+   3,
+   2,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google cannot tell which page is meant for that audience.",
+  "causes": [
+   "Two plugins print hreflang",
+   "Old and new URLs both listed"
+  ],
+  "fix": "List one URL per code.",
+  "validate": "Run check_hreflang.py again.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_no_self": {
+  "title": "Pages do not list themselves in hreflang",
+  "category": "international",
+  "impact": [
+   3,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google asks each version to list itself as well as the others.",
+  "causes": [
+   "Template skips the current language"
+  ],
+  "fix": "Include the current page in its own set.",
+  "validate": "Run check_hreflang.py again.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_bad_target": {
+  "title": "Hreflang points to pages that cannot be indexed",
+  "category": "international",
+  "impact": [
+   4,
+   3,
+   4
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "An alternate that redirects, fails or is noindexed cannot replace this page in results.",
+  "causes": [
+   "Translation removed or not published",
+   "URL changed without updating the set"
+  ],
+  "fix": "List only live, indexable versions.",
+  "validate": "Request every target and run check_hreflang.py again.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_no_return": {
+  "title": "Hreflang return links are missing",
+  "category": "international",
+  "impact": [
+   4,
+   2,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "If two pages do not point at each other, Google may ignore the annotation.",
+  "causes": [
+   "Only one language template prints the tags",
+   "Different URL form, such as a missing slash"
+  ],
+  "fix": "Generate the same complete set on every version.",
+  "validate": "Run check_hreflang.py on all versions together.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_canonical_conflict": {
+  "title": "Language versions are canonicalized to another page",
+  "category": "international",
+  "impact": [
+   5,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "The canonical says the translation is a duplicate, which works against hreflang.",
+  "causes": [
+   "All languages canonicalized to the main language"
+  ],
+  "fix": "Give each language version a self-referencing canonical.",
+  "validate": "Check canonical and hreflang together with check_hreflang.py.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "hreflang_no_x_default": {
+  "title": "Hreflang sets have no x-default",
+  "category": "international",
+  "impact": [
+   2,
+   1,
+   1
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "x-default names the page for visitors who match no listed language. It is optional.",
+  "causes": [
+   "Not configured"
+  ],
+  "fix": "Add x-default if the site has a language selector or a global version.",
+  "validate": "Run check_hreflang.py again.",
+  "reference": "references/international-seo.md"
+ },
+ "url_session_id": {
+  "title": "URLs contain session identifiers",
+  "category": "urls",
+  "impact": [
+   3,
+   4,
+   4
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Every visit can create a new URL for the same page.",
+  "causes": [
+   "Session handling falls back to the URL without cookies"
+  ],
+  "fix": "Keep session state in cookies and canonicalize the clean URL.",
+  "validate": "Crawl without cookies and confirm that no session parameter appears.",
+  "reference": "references/url-architecture.md",
+  "playbook": "references/troubleshooting/crawl-traps.md"
+ },
+ "url_parameters_indexable": {
+  "title": "Parameter URLs are indexable",
+  "category": "urls",
+  "impact": [
+   3,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "potential",
+  "why": "Sorted, tracked or searched versions of a page compete with it and use up crawling.",
+  "causes": [
+   "No canonical to the clean URL",
+   "Filter and sort links are crawlable"
+  ],
+  "fix": "Decide per parameter: canonicalize, stop linking, or block crawling. detect_parameters.py lists each one.",
+  "validate": "Re-crawl and confirm that only intended parameters are indexable.",
+  "reference": "references/url-architecture.md",
+  "playbook": "references/troubleshooting/index-bloat.md"
+ },
+ "url_crawl_trap": {
+  "title": "URL patterns that can grow without end",
+  "category": "urls",
+  "impact": [
+   3,
+   5,
+   4
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "potential",
+  "site_level": true,
+  "why": "Crawlers can spend their time on endless combinations instead of real pages.",
+  "causes": [
+   "Relative link that adds a folder each time",
+   "Calendar without an end",
+   "Filters that combine freely"
+  ],
+  "fix": "Fix the link that creates the pattern first. Then block the pattern if it still has no value.",
+  "validate": "Re-crawl the section and confirm that the URL count stays stable.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/crawl-traps.md"
+ },
+ "url_variants": {
+  "title": "One page answers at several addresses",
+  "category": "urls",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Letter case, slashes or index files create copies that split links and crawling.",
+  "causes": [
+   "No normalization rule on the server",
+   "Links written in different forms"
+  ],
+  "fix": "Pick one form, redirect the others with one 301 and link only to that form.",
+  "validate": "Run check_host_variants.py and re-crawl.",
+  "reference": "references/url-architecture.md",
+  "playbook": "references/troubleshooting/duplicate-no-user-canonical.md"
+ },
+ "url_structure": {
+  "title": "URLs contain avoidable patterns",
+  "category": "urls",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "high",
+  "risk": "high",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "why": "Readable URLs help people. Existing URLs should not be changed for this reason alone.",
+  "causes": [
+   "Imported or generated slugs"
+  ],
+  "fix": "Apply the pattern to new URLs. Do not rename existing ones without another reason to migrate.",
+  "validate": "No validation needed for existing URLs.",
+  "reference": "references/url-architecture.md"
+ },
+ "internal_tracking_links": {
+  "title": "Internal links carry tracking parameters",
+  "category": "links",
+  "impact": [
+   2,
+   3,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Campaign parameters inside the site create extra URLs and overwrite the real traffic source in analytics.",
+  "causes": [
+   "Banner or menu links copied from a campaign"
+  ],
+  "fix": "Remove the parameters from internal links. Use events to measure internal clicks.",
+  "validate": "Re-crawl and confirm that no internal link carries tracking parameters.",
+  "reference": "references/url-architecture.md",
+  "playbook": "references/troubleshooting/index-bloat.md"
+ },
+ "link_uncrawlable": {
+  "title": "Navigation that crawlers cannot follow",
+  "category": "links",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google follows only a elements with an href, so pages behind these elements may stay undiscovered.",
+  "causes": [
+   "Router or menu component without href",
+   "Buttons used as links"
+  ],
+  "fix": "Use a elements with real URLs and add behaviour on top.",
+  "validate": "Re-crawl and compare the number of discovered pages.",
+  "reference": "references/javascript-seo.md",
+  "playbook": "references/troubleshooting/important-urls-not-discovered.md"
+ },
+ "orphan_candidate": {
+  "title": "Pages without an internal link",
+  "category": "links",
+  "impact": [
+   4,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Pages known only from the sitemap get weaker signals and are often crawled less.",
+  "causes": [
+   "Page left out of menus and listings",
+   "Links added only by JavaScript",
+   "Crawl stopped early"
+  ],
+  "fix": "Link valuable pages from a relevant hub or category. Remove or redirect the rest.",
+  "validate": "Re-crawl completely and confirm at least one internal link.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/orphan-pages.md"
+ },
+ "deep_page": {
+  "title": "Indexable pages are many clicks deep",
+  "category": "links",
+  "impact": [
+   3,
+   3,
+   2
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "max_priority": "medium",
+  "why": "Pages far from the home page are found later and look less important.",
+  "causes": [
+   "Long pagination without category links",
+   "Flat list instead of hubs"
+  ],
+  "fix": "Link important pages from categories, hubs or related items. Do not flatten everything.",
+  "validate": "Re-crawl and compare click depth.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/important-urls-not-discovered.md"
+ },
+ "link_without_text": {
+  "title": "Links have no text",
+  "category": "links",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Neither people using a screen reader nor search engines can tell where the link goes.",
+  "causes": [
+   "Icon link without a label",
+   "Image link with an empty alt"
+  ],
+  "fix": "Add visible text, an alt text or an aria-label.",
+  "validate": "Re-crawl or test with an accessibility checker.",
+  "reference": "references/accessibility-overlap.md"
+ },
+ "mixed_content": {
+  "title": "Secure pages load insecure resources",
+  "category": "security",
+  "impact": [
+   2,
+   1,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Browsers block or warn about http resources, which can break layout and scripts.",
+  "causes": [
+   "Hard-coded http URLs in content or theme"
+  ],
+  "fix": "Change the URLs to https, or remove resources that offer no https.",
+  "validate": "Reload the page and check the browser console.",
+  "reference": "references/security-seo.md"
+ },
+ "http_page": {
+  "title": "Pages are served without HTTPS",
+  "category": "security",
+  "impact": [
+   3,
+   2,
+   4
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "Browsers mark the page as not secure, and Google prefers the https version.",
+  "causes": [
+   "No certificate for the host",
+   "Redirect missing"
+  ],
+  "fix": "Install a certificate, redirect every http URL with 301, and update canonicals, links and sitemaps.",
+  "validate": "Run check_host_variants.py and confirm that http redirects to https.",
+  "reference": "references/security-seo.md"
+ },
+ "hsts_missing": {
+  "title": "No HSTS header",
+  "category": "security",
+  "impact": [
+   1,
+   1,
+   2
+  ],
+  "effort": "low",
+  "risk": "medium",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "site_level": true,
+  "why": "HSTS lets browsers skip the insecure request. It is a security and speed measure, not a ranking factor.",
+  "causes": [
+   "Header not configured"
+  ],
+  "fix": "Add Strict-Transport-Security with a short max-age first. Raise it once every subdomain works over HTTPS.",
+  "validate": "Check the response header.",
+  "reference": "references/security-seo.md"
+ },
+ "sitemap_missing": {
+  "title": "No XML sitemap was found",
+  "category": "sitemap",
+  "impact": [
+   2,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "medium",
+  "site_level": true,
+  "why": "A sitemap helps discovery on large, new or poorly linked sites. Small well-linked sites can do without one.",
+  "causes": [
+   "Not generated",
+   "Exists at an unusual address that robots.txt does not mention"
+  ],
+  "fix": "Generate one from canonical, indexable URLs, then reference it in robots.txt and submit it.",
+  "validate": "Run validate_sitemap.py.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/important-urls-not-discovered.md"
+ },
+ "sitemap_undeclared": {
+  "title": "Robots.txt does not mention the sitemap",
+  "category": "sitemap",
+  "impact": [
+   1,
+   1,
+   1
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "low",
+  "site_level": true,
+  "why": "Listing it lets every search engine find it, not only those where it was submitted.",
+  "causes": [
+   "Never added"
+  ],
+  "fix": "Add a Sitemap line with the full URL.",
+  "validate": "Run parse_robots.py.",
+  "reference": "references/technical-crawling.md"
+ },
+ "sitemap_invalid": {
+  "title": "A sitemap cannot be read",
+  "category": "sitemap",
+  "impact": [
+   3,
+   3,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Search engines may reject the whole file.",
+  "causes": [
+   "Unescaped ampersand",
+   "Text or whitespace printed before the XML",
+   "URL returns an error or an HTML page"
+  ],
+  "fix": "Fix the generator so that it returns valid XML with status 200.",
+  "validate": "Run validate_sitemap.py, then resubmit in Search Console.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/sitemap-urls-not-indexed.md"
+ },
+ "sitemap_defect": {
+  "title": "A sitemap breaks the protocol",
+  "category": "sitemap",
+  "impact": [
+   2,
+   2,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Defects reduce trust in the file, for example in its lastmod dates.",
+  "causes": [
+   "Generator writes the current time as lastmod",
+   "File over the limit",
+   "Relative URLs"
+  ],
+  "fix": "Correct the reported defects in the generator.",
+  "validate": "Run validate_sitemap.py.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/sitemap-urls-not-indexed.md"
+ },
+ "sitemap_non_200": {
+  "title": "Sitemap lists URLs that do not return 200",
+  "category": "sitemap",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "high",
+  "why": "A sitemap should name only final URLs. Errors and redirects waste requests and weaken it as a signal.",
+  "causes": [
+   "File not regenerated after URLs changed",
+   "Deleted pages still exported"
+  ],
+  "fix": "Remove these URLs from the sitemap source, and redirect them where the page moved.",
+  "validate": "Run compare_sitemap_crawl.py.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/sitemap-urls-not-indexed.md"
+ },
+ "sitemap_not_indexable": {
+  "title": "Sitemap lists URLs that cannot be indexed",
+  "category": "sitemap",
+  "impact": [
+   3,
+   3,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "high",
+  "why": "The sitemap asks for indexing while the page declines it.",
+  "causes": [
+   "Noindex or canonical rules not applied to the sitemap generator"
+  ],
+  "fix": "List only canonical, indexable URLs, or remove the directive if the page should rank.",
+  "validate": "Run compare_sitemap_crawl.py.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/sitemap-urls-not-indexed.md"
+ },
+ "sitemap_missing_pages": {
+  "title": "Indexable pages are missing from the sitemaps",
+  "category": "sitemap",
+  "impact": [
+   2,
+   3,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "recommendation",
+  "max_priority": "medium",
+  "why": "The sitemap cannot help with pages it does not list.",
+  "causes": [
+   "Post type or section excluded",
+   "Pages created outside the CMS"
+  ],
+  "fix": "Add pages that should rank. Question whether the others should be indexable.",
+  "validate": "Run compare_sitemap_crawl.py.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/important-urls-not-discovered.md"
+ },
+ "gsc_canonical_differs": {
+  "title": "Google chose a different canonical",
+  "category": "search-console",
+  "impact": [
+   4,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "strongly_supported",
+  "why": "Your URL is not shown, because Google considers another page the better representative.",
+  "causes": [
+   "Pages nearly identical",
+   "Redirects, links and sitemap favour the other URL",
+   "Rendered page differs from the original"
+  ],
+  "fix": "Compare both pages first. Align the signals only if your choice is better for users.",
+  "validate": "Inspect the URL again after Google has crawled it.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "gsc_traffic_lost": {
+  "title": "URLs with clicks can no longer be indexed",
+  "category": "search-console",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "These pages earned visits in the exported period and will lose them as Google recrawls.",
+  "causes": [
+   "Page removed, redirected or noindexed",
+   "Release or migration error"
+  ],
+  "fix": "Restore the page, or redirect it to the closest replacement.",
+  "validate": "Request the URLs and watch their clicks in the following weeks.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/organic-traffic-decline.md"
+ },
+ "gsc_eligible_not_indexed": {
+  "title": "Technically sound pages are not indexed",
+  "category": "search-console",
+  "impact": [
+   4,
+   4,
+   3
+  ],
+  "effort": "high",
+  "risk": "low",
+  "evidence_class": "strongly_supported",
+  "why": "Nothing technical blocks these pages, so discovery, duplication or perceived value is the likely limit.",
+  "causes": [
+   "Too few internal links",
+   "Overlap with other pages",
+   "Little information of its own",
+   "Recently published"
+  ],
+  "fix": "Group the URLs by template and reason, then follow the playbook for that reason. Do not request indexing in bulk.",
+  "validate": "Track the indexed share of the group. Indexing cannot be guaranteed.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/crawled-not-indexed.md"
+ },
+ "gsc_reason_outdated": {
+  "title": "Google's status does not match the live page",
+  "category": "search-console",
+  "impact": [
+   3,
+   3,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "Either Google has not returned since a fix, or Googlebot receives a different response.",
+  "causes": [
+   "Fixed recently",
+   "Firewall or CDN treats Googlebot differently",
+   "Directive added by JavaScript"
+  ],
+  "fix": "Run a live test in URL Inspection. If it matches your crawl, validate the fix. If not, find what Googlebot receives.",
+  "validate": "Compare the live test with the crawl.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/unexpected-googlebot-behavior.md"
+ },
+ "gsc_indexed_not_indexable": {
+  "title": "Pages in search now decline indexing",
+  "category": "search-console",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "strongly_supported",
+  "why": "These pages will drop out when Google recrawls them.",
+  "causes": [
+   "Noindex or block added recently",
+   "Page removed"
+  ],
+  "fix": "Confirm that the change was intended. Revert it where it was not.",
+  "validate": "Inspect the URLs and check the directives.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/indexed-pages-decline.md"
+ },
+ "gsc_indexed_not_in_crawl": {
+  "title": "Google knows pages the crawl did not find",
+  "category": "search-console",
+  "impact": [
+   2,
+   3,
+   2
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "why": "They may be orphans, old URLs or generated pages that nobody manages.",
+  "causes": [
+   "No internal links left",
+   "Old URLs still live",
+   "Parameters",
+   "Injected spam pages"
+  ],
+  "fix": "Request the URLs, then link, redirect or remove them.",
+  "validate": "Run the comparison again after the clean-up.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/orphan-pages.md"
+ },
+ "regression_indexability": {
+  "title": "Pages lost their indexable state",
+  "category": "regression",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Pages that could be indexed in the last crawl no longer can.",
+  "causes": [
+   "Release changed directives, status codes or canonicals",
+   "Configuration copied from staging"
+  ],
+  "fix": "Compare the release notes with the affected template and revert the change that caused it.",
+  "validate": "Crawl again with the same settings and compare.",
+  "reference": "references/crawlability-indexability.md",
+  "playbook": "references/troubleshooting/indexed-pages-decline.md"
+ },
+ "regression_canonical": {
+  "title": "Canonicals changed for the worse",
+  "category": "regression",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Pages that named themselves now name another page or none.",
+  "causes": [
+   "Template or plugin change",
+   "Metadata inherited from a layout"
+  ],
+  "fix": "Restore the self-referencing canonical on the affected template.",
+  "validate": "Crawl again and compare.",
+  "reference": "references/canonicalization.md",
+  "playbook": "references/troubleshooting/google-chose-different-canonical.md"
+ },
+ "regression_metadata": {
+  "title": "Titles, descriptions or headings disappeared",
+  "category": "regression",
+  "impact": [
+   3,
+   1,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "high",
+  "why": "Text that existed in the last crawl is gone.",
+  "causes": [
+   "Template change",
+   "Field not migrated"
+  ],
+  "fix": "Restore the fields on the affected template.",
+  "validate": "Crawl again and compare.",
+  "reference": "references/search-engine-fundamentals.md",
+  "playbook": "references/troubleshooting/duplicate-titles.md"
+ },
+ "regression_hreflang": {
+  "title": "Hreflang annotations disappeared",
+  "category": "regression",
+  "impact": [
+   4,
+   2,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Fewer annotations break the link between language versions.",
+  "causes": [
+   "Language removed",
+   "Template change"
+  ],
+  "fix": "Restore the complete set on every version.",
+  "validate": "Run check_hreflang.py.",
+  "reference": "references/international-seo.md",
+  "playbook": "references/troubleshooting/incorrect-hreflang.md"
+ },
+ "regression_schema": {
+  "title": "Structured data disappeared",
+  "category": "regression",
+  "impact": [
+   3,
+   1,
+   3
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Pages can lose rich results they had before.",
+  "causes": [
+   "Plugin disabled",
+   "Template change",
+   "Markup now added only by JavaScript"
+  ],
+  "fix": "Restore the markup on the affected template.",
+  "validate": "Test in the Rich Results Test.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
+ "regression_content": {
+  "title": "Pages lost most of their text",
+  "category": "regression",
+  "impact": [
+   4,
+   3,
+   4
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "strongly_supported",
+  "why": "Large parts of the content are no longer in the HTML.",
+  "causes": [
+   "Content moved behind JavaScript",
+   "Section removed",
+   "Error on the template"
+  ],
+  "fix": "Check whether the content still renders, and put it back into the HTML response.",
+  "validate": "Run compare_rendered.py and crawl again.",
+  "reference": "references/javascript-seo.md",
+  "playbook": "references/troubleshooting/javascript-content-not-rendered.md"
+ },
+ "regression_links": {
+  "title": "Pages lost most of their internal links",
+  "category": "regression",
+  "impact": [
+   3,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "strongly_supported",
+  "why": "Fewer internal links make a page look less important and harder to find.",
+  "causes": [
+   "Menu or related-items module removed",
+   "Pagination changed"
+  ],
+  "fix": "Restore the links, or add new ones from relevant pages.",
+  "validate": "Crawl again and compare inlinks.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/orphan-pages.md"
+ },
+ "regression_missing": {
+  "title": "Pages from the last crawl were not found",
+  "category": "regression",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "strongly_supported",
+  "why": "A complete crawl no longer reaches pages that were indexable before.",
+  "causes": [
+   "Page deleted",
+   "Links removed",
+   "Section moved"
+  ],
+  "fix": "Request the URLs: restore, redirect or relink them as needed.",
+  "validate": "Crawl again and compare.",
+  "reference": "references/technical-crawling.md",
+  "playbook": "references/troubleshooting/unexpected-404s.md"
+ },
+ "log_server_errors": {
+  "title": "Googlebot receives server errors",
+  "category": "logs",
+  "impact": [
+   4,
+   5,
+   4
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Repeated 5xx and 429 responses make Google crawl less and drop URLs.",
+  "causes": [
+   "Overload at certain hours",
+   "Rate limit applied to crawlers",
+   "Error on one template"
+  ],
+  "fix": "Match the times and paths with the application log. Fix the cause, or exempt verified search crawlers from rate limits.",
+  "validate": "Compare error counts in the next log period.",
+  "reference": "references/log-file-analysis.md",
+  "playbook": "references/troubleshooting/server-errors-5xx.md"
+ },
+ "log_crawl_waste": {
+  "title": "Googlebot spends much of its crawling on parameter URLs",
+  "category": "logs",
+  "impact": [
+   2,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "site_level": true,
+  "why": "On large sites this delays the discovery of new and changed pages.",
+  "causes": [
+   "Crawlable filters and sorting",
+   "Tracking parameters in links"
+  ],
+  "fix": "Remove the links that create these URLs, then block patterns without search value.",
+  "validate": "Compare the share of parameter requests in the next log period.",
+  "reference": "references/log-file-analysis.md",
+  "playbook": "references/troubleshooting/crawl-traps.md"
+ },
+ "log_important_not_crawled": {
+  "title": "Important pages were not crawled",
+  "category": "logs",
+  "impact": [
+   4,
+   4,
+   3
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google may not know these pages or may see little reason to return.",
+  "causes": [
+   "No internal links",
+   "Missing from the sitemap",
+   "Log period too short"
+  ],
+  "fix": "Check links, sitemap and index status for each page, then strengthen internal links.",
+  "validate": "Look for requests to these URLs in the next log period.",
+  "reference": "references/log-file-analysis.md",
+  "playbook": "references/troubleshooting/important-urls-not-discovered.md"
+ },
+ "cwv_poor": {
+  "title": "Core Web Vitals are poor for real users",
+  "category": "performance",
+  "impact": [
+   3,
+   1,
+   4
+  ],
+  "effort": "high",
+  "risk": "medium",
+  "evidence_class": "verified",
+  "why": "A quarter or more of page loads are slow, unresponsive or unstable for visitors.",
+  "causes": [
+   "Slow server response",
+   "Late or heavy main image",
+   "Long JavaScript tasks",
+   "Elements without reserved space"
+  ],
+  "fix": "Find the failing metric and its slowest part, fix the shared template, then measure again.",
+  "validate": "Watch the 75th percentile in field data. It covers 28 days, so allow at least that long.",
+  "reference": "references/core-web-vitals.md",
+  "playbook": "references/troubleshooting/poor-core-web-vitals.md"
+ },
+ "cwv_needs_improvement": {
+  "title": "Core Web Vitals need improvement",
+  "category": "performance",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "The page misses the good threshold, but not by far.",
+  "causes": [
+   "Same causes as poor values, less severe"
+  ],
+  "fix": "Work on the slowest part of the failing metric once more serious problems are solved.",
+  "validate": "Watch the 75th percentile in field data for 28 days.",
+  "reference": "references/core-web-vitals.md",
+  "playbook": "references/troubleshooting/poor-core-web-vitals.md"
+ },
+ "cwv_no_field_data": {
+  "title": "No real-user performance data",
+  "category": "performance",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "unknown",
+  "why": "Chrome has too few visits to report, so nobody can say whether Core Web Vitals pass.",
+  "causes": [
+   "Low traffic",
+   "New page",
+   "Page is noindex or redirects"
+  ],
+  "fix": "Measure real users with the web-vitals library. Use lab tests only to find causes.",
+  "validate": "Check the origin-level data and your own measurements.",
+  "reference": "references/core-web-vitals.md"
+ },
+ "lab_performance": {
+  "title": "Lab test shows slow loading",
+  "category": "performance",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "potential",
+  "max_priority": "medium",
+  "why": "One simulated load was slow. Real visitors may see something different.",
+  "causes": [
+   "Heavy scripts",
+   "Large images",
+   "Slow test conditions"
+  ],
+  "fix": "Use the trace to find the cause, and confirm with field data before investing.",
+  "validate": "Repeat the test several times and compare medians.",
+  "reference": "references/core-web-vitals.md",
+  "playbook": "references/troubleshooting/poor-core-web-vitals.md"
+ },
+ "render_directive_changed": {
+  "title": "JavaScript changes robots or canonical",
+  "category": "rendering",
+  "impact": [
+   5,
+   5,
+   5
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Google may act on the first value and never see the second.",
+  "causes": [
+   "Client-side metadata overrides the server output",
+   "Server prints a default"
+  ],
+  "fix": "Send the final robots and canonical values in the HTML response.",
+  "validate": "Run compare_rendered.py and confirm that both versions agree.",
+  "reference": "references/javascript-seo.md",
+  "playbook": "references/troubleshooting/javascript-content-not-rendered.md"
+ },
+ "render_content_dependent": {
+  "title": "Content or links exist only after rendering",
+  "category": "rendering",
+  "impact": [
+   3,
+   4,
+   3
+  ],
+  "effort": "high",
+  "risk": "medium",
+  "evidence_class": "potential",
+  "why": "Indexing then depends on successful rendering, and crawlers without JavaScript see nothing.",
+  "causes": [
+   "Client-side rendering",
+   "Data fetched after load"
+  ],
+  "fix": "Render main content and links on the server. Until then, check important templates in URL Inspection.",
+  "validate": "Run compare_rendered.py and confirm that the raw HTML holds the content.",
+  "reference": "references/javascript-seo.md",
+  "playbook": "references/troubleshooting/javascript-content-not-rendered.md"
+ },
+ "render_metadata_changed": {
+  "title": "JavaScript changes metadata",
+  "category": "rendering",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "medium",
+  "risk": "low",
+  "evidence_class": "verified",
+  "why": "Tools and crawlers that do not render use the old value.",
+  "causes": [
+   "Client-side router sets metadata",
+   "Server prints a default"
+  ],
+  "fix": "Send the final values in the HTML response.",
+  "validate": "Run compare_rendered.py again.",
+  "reference": "references/javascript-seo.md",
+  "playbook": "references/troubleshooting/javascript-content-not-rendered.md"
+ },
+ "user_agent_difference": {
+  "title": "Responses differ by user agent",
+  "category": "rendering",
+  "impact": [
+   4,
+   4,
+   4
+  ],
+  "effort": "medium",
+  "risk": "medium",
+  "evidence_class": "potential",
+  "why": "Crawlers may receive a block, a challenge or other content than visitors.",
+  "causes": [
+   "Firewall or bot protection",
+   "Separate mobile version",
+   "Hacked site that cloaks"
+  ],
+  "fix": "Check the firewall log for the request. Compare with the URL Inspection live test, because a fake Googlebot is often blocked on purpose.",
+  "validate": "Compare the live test HTML with what visitors receive.",
+  "reference": "references/security-seo.md",
+  "playbook": "references/troubleshooting/unexpected-googlebot-behavior.md"
+ }
+}

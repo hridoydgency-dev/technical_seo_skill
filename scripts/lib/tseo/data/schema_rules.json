@@ -1,0 +1,174 @@
+{
+  "verified": "2026-12-22",
+  "syntax": "'a.b' checks property b on every value of a. 'a|b' needs at least one of the alternatives.",
+  "docs_base": "https://developers.google.com/search/docs/appearance/structured-data/",
+  "types": {
+    "Organization": {
+      "features": [
+        {"name": "Organization", "doc": "organization", "required": [],
+         "recommended": ["name", "url", "logo", "address", "contactPoint|telephone|email", "sameAs", "description"]}
+      ],
+      "notes": "Place it on the home page or one page that describes the organization. Use the most specific subtype."
+    },
+    "LocalBusiness": {
+      "features": [
+        {"name": "Local business", "doc": "local-business", "required": ["name", "address"],
+         "recommended": ["geo.latitude", "geo.longitude", "openingHoursSpecification", "telephone", "url", "priceRange"]}
+      ],
+      "notes": "One entity per physical location, on that location's page."
+    },
+    "WebSite": {
+      "features": [
+        {"name": "Site name", "doc": "https://developers.google.com/search/docs/appearance/site-names", "required": ["name", "url"],
+         "recommended": ["alternateName"]}
+      ],
+      "notes": "Only read on the home page of a domain or subdomain. The Rich Results Test does not cover it."
+    },
+    "BreadcrumbList": {
+      "features": [
+        {"name": "Breadcrumb", "doc": "breadcrumb", "required": ["itemListElement"], "recommended": []}
+      ],
+      "notes": "At least two ListItem entries, each with position and name; item is optional on the last one."
+    },
+    "Article": {
+      "features": [
+        {"name": "Article", "doc": "article", "required": [],
+         "recommended": ["headline", "image", "datePublished", "dateModified", "author.name", "author.url"]}
+      ]
+    },
+    "Product": {
+      "features": [
+        {"name": "Product snippet", "doc": "product-snippet", "required": ["name", "review|aggregateRating|offers"],
+         "recommended": ["aggregateRating", "offers", "review"]},
+        {"name": "Merchant listing", "doc": "merchant-listing", "optional": true,
+         "required": ["name", "image", "offers.price|offers.priceSpecification.price",
+                      "offers.priceCurrency|offers.priceSpecification.priceCurrency"],
+         "recommended": ["brand", "description", "gtin|gtin8|gtin12|gtin13|gtin14|isbn|mpn", "sku", "offers.availability",
+                         "offers.itemCondition", "offers.shippingDetails", "offers.hasMerchantReturnPolicy", "offers.url"]}
+      ],
+      "notes": "Merchant listing applies only to pages where the product can be bought."
+    },
+    "ProductGroup": {
+      "features": [
+        {"name": "Product variants", "doc": "product-variants", "required": ["name"],
+         "recommended": ["hasVariant", "productGroupID", "variesBy", "brand", "description"]}
+      ]
+    },
+    "Offer": {
+      "nested": true,
+      "features": [{"name": "Offer", "doc": "product-snippet", "required": ["price|priceSpecification.price|priceSpecification"],
+                    "recommended": ["priceCurrency|priceSpecification.priceCurrency", "availability"]}]
+    },
+    "AggregateOffer": {
+      "nested": true,
+      "features": [{"name": "Aggregate offer", "doc": "product-snippet", "required": ["lowPrice", "priceCurrency"],
+                    "recommended": ["highPrice", "offerCount"]}],
+      "notes": "For several sellers of one product, not for variants."
+    },
+    "AggregateRating": {
+      "nested": true,
+      "features": [{"name": "Review snippet", "doc": "review-snippet", "required": ["ratingValue", "ratingCount|reviewCount"],
+                    "recommended": ["bestRating", "worstRating"]}]
+    },
+    "Review": {
+      "nested": true,
+      "features": [{"name": "Review snippet", "doc": "review-snippet", "required": ["author", "reviewRating.ratingValue"],
+                    "recommended": ["datePublished"]}]
+    },
+    "Event": {
+      "features": [
+        {"name": "Event", "doc": "event", "required": ["name", "startDate", "location", "location.address"],
+         "recommended": ["description", "endDate", "eventStatus", "image", "location.name", "offers", "organizer", "performer"]}
+      ],
+      "notes": "Events that only take place online are not eligible."
+    },
+    "JobPosting": {
+      "features": [
+        {"name": "Job posting", "doc": "job-posting",
+         "required": ["title", "description", "datePosted", "hiringOrganization", "jobLocation|applicantLocationRequirements"],
+         "recommended": ["baseSalary", "employmentType", "validThrough", "identifier", "directApply"]}
+      ],
+      "notes": "Remove or expire the markup when the job is filled."
+    },
+    "VideoObject": {
+      "features": [
+        {"name": "Video", "doc": "video", "required": ["name", "thumbnailUrl", "uploadDate"],
+         "recommended": ["contentUrl|embedUrl", "description", "duration"]}
+      ]
+    },
+    "ImageObject": {
+      "nested": true,
+      "features": [
+        {"name": "Image metadata", "doc": "image-license-metadata", "optional": true,
+         "required": ["contentUrl", "creator|creditText|copyrightNotice|license"], "recommended": ["acquireLicensePage", "license"]}
+      ],
+      "notes": "Only needed for licence details in Google Images. As a nested logo or image, url is enough."
+    },
+    "Recipe": {
+      "features": [
+        {"name": "Recipe", "doc": "recipe", "required": ["name", "image"],
+         "recommended": ["author", "cookTime|totalTime", "prepTime|totalTime", "datePublished", "description", "nutrition.calories",
+                         "recipeCategory", "recipeCuisine", "recipeIngredient", "recipeInstructions", "recipeYield", "aggregateRating"]}
+      ]
+    },
+    "Course": {
+      "features": [
+        {"name": "Course list", "doc": "course", "required": ["name", "description"], "recommended": ["provider"]}
+      ],
+      "notes": "Needs at least three courses and an ItemList. Available in English only."
+    },
+    "ProfilePage": {
+      "features": [
+        {"name": "Profile page", "doc": "profile-page", "required": ["mainEntity", "mainEntity.name|mainEntity.alternateName"],
+         "recommended": ["dateCreated", "dateModified", "mainEntity.image", "mainEntity.sameAs"]}
+      ]
+    },
+    "SoftwareApplication": {
+      "features": [
+        {"name": "Software app", "doc": "software-app", "required": ["name", "offers.price", "aggregateRating|review"],
+         "recommended": ["applicationCategory", "operatingSystem"]}
+      ],
+      "notes": "VideoGame alone is not eligible; combine it with another type."
+    }
+  },
+  "subtypes": {
+    "Article": ["BlogPosting", "NewsArticle"],
+    "Organization": ["Corporation", "EducationalOrganization", "CollegeOrUniversity", "School", "GovernmentOrganization", "MedicalOrganization",
+                     "Hospital", "NewsMediaOrganization", "NGO", "OnlineBusiness", "OnlineStore", "PerformingGroup", "SportsOrganization", "SportsTeam"],
+    "LocalBusiness": ["AccountingService", "AnimalShelter", "Attorney", "AutoBodyShop", "AutoDealer", "AutoPartsStore", "AutoRental", "AutoRepair",
+                      "AutoWash", "AutomotiveBusiness", "Bakery", "BarOrPub", "BeautySalon", "BedAndBreakfast", "BikeStore", "BookStore", "Brewery",
+                      "CafeOrCoffeeShop", "ChildCare", "ClothingStore", "ComputerStore", "ConvenienceStore", "DaySpa", "Dentist", "DepartmentStore",
+                      "DryCleaningOrLaundry", "Electrician", "ElectronicsStore", "EmploymentAgency", "EntertainmentBusiness", "ExerciseGym",
+                      "FastFoodRestaurant", "FinancialService", "Florist", "FoodEstablishment", "FurnitureStore", "GardenStore", "GeneralContractor",
+                      "GolfCourse", "GroceryStore", "HVACBusiness", "HairSalon", "HardwareStore", "HealthAndBeautyBusiness", "HealthClub", "HobbyShop",
+                      "HomeAndConstructionBusiness", "HomeGoodsStore", "Hostel", "Hotel", "HousePainter", "IceCreamShop", "InsuranceAgency",
+                      "InternetCafe", "JewelryStore", "LegalService", "Library", "LiquorStore", "Locksmith", "LodgingBusiness", "MedicalBusiness",
+                      "MedicalClinic", "MensClothingStore", "MobilePhoneStore", "Motel", "MovieTheater", "MovingCompany", "NailSalon", "NightClub",
+                      "Notary", "OfficeEquipmentStore", "Optician", "OutletStore", "PawnShop", "PetStore", "Pharmacy", "Physician", "Plumber",
+                      "ProfessionalService", "RealEstateAgent", "Resort", "Restaurant", "RoofingContractor", "SelfStorage", "ShoeStore",
+                      "ShoppingCenter", "SkiResort", "SportingGoodsStore", "SportsActivityLocation", "SportsClub", "Store", "TattooParlor",
+                      "TennisComplex", "TireShop", "TouristInformationCenter", "ToyStore", "TravelAgency", "WholesaleStore", "Winery"],
+    "Event": ["BusinessEvent", "ChildrensEvent", "ComedyEvent", "DanceEvent", "EducationEvent", "ExhibitionEvent", "Festival", "FoodEvent",
+              "LiteraryEvent", "MusicEvent", "SaleEvent", "ScreeningEvent", "SocialEvent", "SportsEvent", "TheaterEvent", "VisualArtsEvent"],
+    "SoftwareApplication": ["MobileApplication", "WebApplication"],
+    "Review": ["CriticReview", "EmployerReview", "UserReview"]
+  },
+  "retired": {
+    "FAQPage": "FAQ rich results stopped appearing on 2026-05-07.",
+    "HowTo": "How-to rich results are retired and no longer in Google's search gallery.",
+    "SpecialAnnouncement": "Special announcement results are retired and no longer in Google's search gallery.",
+    "ClaimReview": "Fact check is no longer in Google's search gallery.",
+    "SearchAction": "The sitelinks search box was retired in November 2024.",
+    "LearningResource": "Learning video results are retired and no longer in Google's search gallery."
+  },
+  "valid_without_rich_result": ["WebPage", "AboutPage", "ContactPage", "CollectionPage", "ItemPage", "Service", "Person", "Brand", "Place",
+                                "PostalAddress", "ItemList", "Thing", "CreativeWork"],
+  "enumerations": {
+    "availability": ["BackOrder", "Discontinued", "InStock", "InStoreOnly", "LimitedAvailability", "MadeToOrder", "OnlineOnly", "OutOfStock",
+                     "PreOrder", "PreSale", "Reserved", "SoldOut"],
+    "itemCondition": ["DamagedCondition", "NewCondition", "RefurbishedCondition", "UsedCondition"],
+    "eventStatus": ["EventCancelled", "EventMovedOnline", "EventPostponed", "EventRescheduled", "EventScheduled"],
+    "eventAttendanceMode": ["MixedEventAttendanceMode", "OfflineEventAttendanceMode", "OnlineEventAttendanceMode"],
+    "employmentType": ["CONTRACTOR", "FULL_TIME", "INTERN", "OTHER", "PART_TIME", "PER_DIEM", "TEMPORARY", "VOLUNTEER"]
+  }
+}

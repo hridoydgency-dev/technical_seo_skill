@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# Results of audits belong to the customer, not into this repository
+/audit*/
+/crawl*/
+/before/
+/after/
+*.log
+!examples/data/access.log
+
+# Keys
+.env
+.env.*
+
+# Computer
+.DS_Store
+Thumbs.db

@@ -1,0 +1,29 @@
+url,status,indexability,reason,canonical,in_sitemap,depth,inlinks,content_type,directory,template,title,words,response_ms,importance
+https://shop.example.com/,200,indexable,,https://shop.example.com/,True,0,24,text/html,/,/,Leather boots and repairs | Shop,36,140,5
+https://shop.example.com/boots/,200,indexable,,https://shop.example.com/boots/,True,1,24,text/html,/boots/,/{slug}/,Boots | Shop,63,140,5
+https://shop.example.com/guides/,200,indexable,,https://shop.example.com/guides/,True,1,24,text/html,/guides/,/{slug}/,Guides | Shop,19,140,2
+https://shop.example.com/sale,302,redirect,HTTP 302 to https://shop.example.com/summer-sale,,False,1,25,,/,/{slug},,,140,3
+https://shop.example.com/boots/trail-boot,200,indexable,,https://shop.example.com/boots/trail-boot,True,1,10,text/html,/boots/,/boots/{slug},Trail boot | Shop,117,140,4
+https://shop.example.com/guides/boot-care,200,noindex,noindex from meta robots,https://shop.example.com/guides/boot-care,True,1,2,text/html,/guides/,/guides/{slug},How to care for leather boots | Shop,128,140,3
+https://shop.example.com/about,200,indexable,,https://shop.example.com/about,True,1,24,text/html,/,/{slug},Shop,20,140,2
+https://shop.example.com/contact,200,indexable,,https://shop.example.com/contact,True,1,24,text/html,/,/{slug},Shop,20,140,2
+https://shop.example.com/size-guide,200,indexable,,https://shop.example.com/size-guide,False,1,24,text/html,/,/{slug},Size guide | Shop,20,140,2
+https://shop.example.com/boots/city-boot,200,indexable,,https://shop.example.com/boots/city-boot,True,2,9,text/html,/boots/,/boots/{slug},City boot | Shop,113,140,3
+https://shop.example.com/boots/winter-boot,200,indexable,,https://shop.example.com/boots/winter-boot,True,2,9,text/html,/boots/,/boots/{slug},Winter boot | Shop,116,140,2
+https://shop.example.com/boots/kids-boot,200,indexable,,https://shop.example.com/boots/kids-boot,True,2,9,text/html,/boots/,/boots/{slug},Kids boot | Shop,115,140,2
+https://shop.example.com/boots/work-boot,200,indexable,,https://shop.example.com/boots/work-boot,True,2,9,text/html,/boots/,/boots/{slug},Work boot | Shop,110,140,2
+https://shop.example.com/boots/hiking-boot,200,indexable,,https://shop.example.com/boots/hiking-boot,True,2,9,text/html,/boots/,/boots/{slug},Hiking boot | Shop,108,140,2
+https://shop.example.com/boots/rain-boot,200,indexable,,https://shop.example.com/boots/rain-boot,True,2,9,text/html,/boots/,/boots/{slug},Rain boot | Shop,121,140,2
+https://shop.example.com/boots/?color=red,200,indexable,,https://shop.example.com/boots/?color=red,False,2,8,text/html,/boots/,/{slug}/?color=,Boots | Shop,63,140,2
+https://shop.example.com/boots/?color=red&sort=price,200,indexable,,https://shop.example.com/boots/?color=red&sort=price,False,2,8,text/html,/boots/,/{slug}/?color=&sort=,Boots | Shop,63,140,2
+https://shop.example.com/boots/?color=blue,200,indexable,,https://shop.example.com/boots/?color=blue,False,2,8,text/html,/boots/,/{slug}/?color=,Boots | Shop,63,140,2
+https://shop.example.com/boots/?color=blue&sort=price,200,indexable,,https://shop.example.com/boots/?color=blue&sort=price,False,2,8,text/html,/boots/,/{slug}/?color=&sort=,Boots | Shop,63,140,2
+https://shop.example.com/boots/?color=green,200,indexable,,https://shop.example.com/boots/?color=green,False,2,8,text/html,/boots/,/{slug}/?color=,Boots | Shop,63,140,2
+https://shop.example.com/boots/?color=green&sort=price,200,indexable,,https://shop.example.com/boots/?color=green&sort=price,False,2,8,text/html,/boots/,/{slug}/?color=&sort=,Boots | Shop,63,140,2
+https://shop.example.com/boots/?color=black,200,indexable,,https://shop.example.com/boots/?color=black,False,2,8,text/html,/boots/,/{slug}/?color=,Boots | Shop,63,140,2
+https://shop.example.com/boots/?color=black&sort=price,200,indexable,,https://shop.example.com/boots/?color=black&sort=price,False,2,8,text/html,/boots/,/{slug}/?color=&sort=,Boots | Shop,63,140,2
+https://shop.example.com/guides/resoling,200,noindex,noindex from meta robots,https://shop.example.com/guides/resoling,True,2,1,text/html,/guides/,/guides/{slug},When a boot needs a new sole | Shop,123,140,2
+https://shop.example.com/summer-sale,301,redirect,HTTP 301 to https://shop.example.com/boots/,,False,1,0,,/,/{slug},,,140,2
+https://shop.example.com/boots/old-boot,301,redirect,HTTP 301 to https://shop.example.com/boots/,,True,,0,,/boots/,/boots/{slug},,,140,3
+https://shop.example.com/boots/summer-boot,404,client_error,HTTP 404,https://shop.example.com/boots/summer-boot,True,,0,text/html,/boots/,/boots/{slug},Page not found | Shop,8,140,2
+https://shop.example.com/guides/leather-types,200,noindex,noindex from meta robots,https://shop.example.com/guides/leather-types,True,,0,text/html,/guides/,/guides/{slug},"Smooth leather, suede and nubuck compared | Shop",115,140,2
