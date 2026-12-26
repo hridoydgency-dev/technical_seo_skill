@@ -95,7 +95,7 @@
       "prompt": "Prepare a complete technical SEO migration plan for moving this website to a new domain.",
       "expected_output": "Phases with baseline, redirect map, staging test, launch day, monitoring and rollback criteria.",
       "files": [],
-      "reads": ["workflows/migration-audit.md", "references/migrations.md", "templates/migration-checklist.md"],
+      "reads": ["workflows/migration-audit.md", "references/migrations.md"],
       "runs": ["crawler/crawl_site.py", "redirects/validate_redirect_map.py"],
       "expectations": [
         "Demands a baseline before anything changes",

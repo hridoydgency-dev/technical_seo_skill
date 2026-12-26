@@ -19,6 +19,7 @@ from .net import FetchResult, HttpClient
 from .urls import UrlError, normalize_url
 
 MAX_ROBOTS_BYTES = 500 * 1024
+UNREACHABLE = "robots.txt unreachable"
 _UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 SUPPORTED_BY_GOOGLE = {"user-agent", "allow", "disallow", "sitemap"}
 # Recognised by at least one other crawler, or historically common.
@@ -100,7 +101,8 @@ class Decision:
 
     def explain(self) -> str:
         if self.rule is None:
-            return "no matching rule" if self.group else "no group applies"
+            # Only an unreadable file blocks without a rule.
+            return ("no matching rule" if self.group else "no group applies") if self.allowed else UNREACHABLE
         return f"line {self.rule.line}: {self.rule.text()} (group: {self.group})"
 
 
@@ -266,7 +268,7 @@ class RobotsState:
 
     def check(self, url: str, agent: str = "Googlebot") -> Decision:
         if self.availability in ("unreachable", "blocked_address"):
-            return Decision(False, None, "robots.txt unreachable")
+            return Decision(False)
         return self.robots.check(url, agent)
 
 

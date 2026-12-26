@@ -53,7 +53,7 @@ Try every example on staging first. That is also what the recipes say.
 
 ## Facts from secondary sources
 
-Some vendors refuse automated reading: Screaming Frog, parts of Sitebulb, WebPageTest, Webflow and Bing's help pages. Statements about them are marked with class S in [sources.md](../references/sources.md) and need a look at the current documentation. Prices and quotas change fastest.
+Some vendors refuse automated reading: Screaming Frog, parts of Sitebulb, Webflow and Bing's help pages. Statements about them are marked with class S in [sources.md](../references/sources.md) and need a look at the current documentation. Prices and quotas change fastest.
 
 All facts carry the date of verification, December 2026. After six months, check numbers, limits and the availability of features again.
 

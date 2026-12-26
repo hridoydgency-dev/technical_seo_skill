@@ -10,6 +10,9 @@ __pycache__/
 *.log
 !examples/data/access.log
 
+# Local settings of Claude Code
+.claude/
+
 # Keys
 .env
 .env.*

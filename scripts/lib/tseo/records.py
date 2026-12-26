@@ -18,6 +18,7 @@ from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence, Set,
 from .common import InputError, find_column, log, read_csv_rows, utc_now
 from .htmlparse import extract
 from .net import REDIRECT_CODES, FetchResult, decode_body
+from .robots import UNREACHABLE as ROBOTS_UNREACHABLE
 from .urls import UrlError, normalize_url, try_normalize
 
 HTML_TYPES = {"text/html", "application/xhtml+xml"}
@@ -263,16 +264,18 @@ def classify(record: Dict[str, Any], template_hash: Optional[str] = None) -> Dic
     canonical = effective_canonical(record)
     url = record["url"]
 
-    if blocked:
+    unreadable = blocked and robots.get("explanation") == ROBOTS_UNREACHABLE
+
+    if record.get("error") and status is None and (unreadable or not blocked):
+        state = "network_error"
+        reasons.append(f"{record['error']['type']}: {record['error']['message']}")
+    elif blocked:
         state = "blocked_by_robots"
-        reasons.append(f"robots.txt blocks Googlebot: {robots.get('explanation')}")
+        reasons.append("robots.txt could not be read, so Google stops crawling for now" if unreadable else f"robots.txt blocks Googlebot: {robots.get('explanation')}")
         if directives["noindex"]:
             conflicts.append("noindex cannot be seen by Googlebot because robots.txt blocks the URL")
         if canonical and canonical != url:
             conflicts.append("the canonical cannot be seen by Googlebot because robots.txt blocks the URL")
-    elif record.get("error") and status is None:
-        state = "network_error"
-        reasons.append(f"{record['error']['type']}: {record['error']['message']}")
     elif status in REDIRECT_CODES:
         state = "redirect"
         reasons.append(f"HTTP {status} to {record.get('redirect_to') or 'an invalid Location'}")

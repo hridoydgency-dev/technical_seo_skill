@@ -235,7 +235,7 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( array $args, string $post
 
 ## Recipe: site address behind a proxy
 
-**Problem.** Redirect loop at the login or on all pages, or http addresses in canonical and images. Issue codes: `redirect_loop`, `canonical_to_http`, `security_mixed_content`.
+**Problem.** Redirect loop at the login or on all pages, or http addresses in canonical and images. Issue codes: `redirect_loop`, `canonical_to_http`, `mixed_content`.
 
 **Root cause.** TLS ends at a proxy or CDN. WordPress sees http and redirects to https without end, or builds http addresses.
 

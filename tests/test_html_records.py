@@ -182,6 +182,16 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(result["state"], "blocked_by_robots")
         self.assertTrue(any("noindex cannot be seen" in text for text in result["conflicts"]))
 
+    def test_unreadable_robots_file_is_not_called_a_rule(self):
+        robots = {"googlebot_allowed": False, "explanation": "robots.txt unreachable"}
+        silent = self.state("", status=None, error={"type": "dns", "message": "host name did not resolve"}, robots=robots)
+        self.assertEqual((silent["state"], silent["reasons"]), ("network_error", ["dns: host name did not resolve"]))
+        answered = self.state(support.page("X"), robots=robots)
+        self.assertEqual(answered["state"], "blocked_by_robots")
+        self.assertIn("could not be read", answered["reasons"][0])
+        rule = self.state("", status=None, error={"type": "timeout", "message": "t"}, robots={"googlebot_allowed": False, "explanation": "line 2: Disallow: /x"})
+        self.assertEqual(rule["state"], "blocked_by_robots")
+
     def test_meta_refresh_counts_as_redirect_only_when_instant(self):
         self.assertEqual(self.state('<meta http-equiv="refresh" content="0;url=/new">text')["state"], "redirect")
         self.assertEqual(self.state('<meta http-equiv="refresh" content="30;url=/new">text')["state"], "indexable")

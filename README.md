@@ -35,13 +35,13 @@ A finished result is in [examples/sample-audit](examples/README.md): the [execut
 Needs Claude Code and Python 3.9 or newer. No packages. On macOS and Linux:
 
 ```bash
-git clone https://github.com/YOUR-ACCOUNT/technical-seo-architect.git ~/.claude/skills/technical-seo-architect
+git clone https://github.com/hridoydgency-dev/technical_seo_skill.git ~/.claude/skills/technical-seo-architect
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-git clone https://github.com/YOUR-ACCOUNT/technical-seo-architect.git "$HOME\.claude\skills\technical-seo-architect"
+git clone https://github.com/hridoydgency-dev/technical_seo_skill.git "$HOME\.claude\skills\technical-seo-architect"
 ```
 
 Then type `/technical-seo-architect` in Claude Code, or just describe the problem. Installing without Git, for one project only, API keys and problems: [docs/INSTALL.md](docs/INSTALL.md).

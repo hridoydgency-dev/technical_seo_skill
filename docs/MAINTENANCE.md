@@ -88,6 +88,12 @@ python tests/make_samples.py
 python tests/make_docs.py
 ```
 
+Claude Code can check the format of the skill. Give it the folder that contains the installed skill:
+
+```bash
+claude plugin validate --strict ~/.claude/skills
+```
+
 The behaviour of Claude with this skill is described in [evals/evals.json](../evals/evals.json): requests, files that should be opened, and expectations for the answer. Repeat these after changes to `SKILL.md`, each in a new session.
 
 ## Publish a version

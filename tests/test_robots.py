@@ -129,6 +129,7 @@ class AvailabilityTests(unittest.TestCase):
             state = load_robots(client, site.base)
             self.assertEqual(state.availability, "unreachable")
             self.assertFalse(state.check(site.url("/x")).allowed)
+            self.assertEqual(state.check(site.url("/x")).explain(), "robots.txt unreachable")
         with support.FixtureSite({"/robots.txt": support.redirect("/robots.txt")}) as site:
             state = load_robots(client, site.base)
             self.assertEqual(state.availability, "absent")

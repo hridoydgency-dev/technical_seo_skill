@@ -121,9 +121,9 @@ npx lighthouse https://staging.example.com/product --only-categories=performance
 
 **Data.** All loading metrics, every request with timings, headers and priority.
 
-**Limits.** Lab data. The free plan has a monthly number of test runs, no API and public results. Sources gave different numbers for the free quota, so look it up when signing up.
+**Limits.** Lab data. Free account: 150 runs a month, no API, no private tests. WebPageTest belongs to LogicMonitor now, so old addresses of its documentation no longer answer.
 
-**Access.** Account. API access only in the paid plan.
+**Access.** One test works without an account. A free account keeps results, the Professional plan adds the API and private tests.
 
 **Workflow.**
 1. Choose the place and device of real visitors, three runs or more.

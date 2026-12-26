@@ -27,13 +27,13 @@
 Skills in the personal folder work in every project on this computer. macOS and Linux:
 
 ```bash
-git clone https://github.com/YOUR-ACCOUNT/technical-seo-architect.git ~/.claude/skills/technical-seo-architect
+git clone https://github.com/hridoydgency-dev/technical_seo_skill.git ~/.claude/skills/technical-seo-architect
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-git clone https://github.com/YOUR-ACCOUNT/technical-seo-architect.git "$HOME\.claude\skills\technical-seo-architect"
+git clone https://github.com/hridoydgency-dev/technical_seo_skill.git "$HOME\.claude\skills\technical-seo-architect"
 ```
 
 If the repository is private, sign in to GitHub first, for example with `gh auth login`.
@@ -41,7 +41,7 @@ If the repository is private, sign in to GitHub first, for example with `gh auth
 ## Install without Git
 
 1. On the GitHub page choose "Code", then "Download ZIP".
-2. Unpack the file. GitHub names the folder `technical-seo-architect-main`.
+2. Unpack the file. GitHub names the folder `technical_seo_skill-main`.
 3. Rename it to `technical-seo-architect` and move it to the folder `.claude/skills` in the home directory. Create that folder if it does not exist.
 
 The result must be `.claude/skills/technical-seo-architect/SKILL.md`. One folder too many in between is the most common mistake.

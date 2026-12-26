@@ -2,7 +2,7 @@
 
 Every load-bearing fact in this skill traces to a row here. Read this file when you need to cite a source, when a user challenges a claim, or when a fact may have changed since the verification date.
 
-**All rows were verified on 2026-12-22** unless the row says otherwise. If the current date is more than six months later, re-read the source before relying on a number, a limit or a feature's availability.
+**All rows were verified on 2026-12-22** unless the row says otherwise. All links were requested again on 2026-12-26: they answer, apart from help pages of Shopify and Webflow, which refuse automated requests. If the current date is more than six months later, re-read the source before relying on a number, a limit or a feature's availability.
 
 ## Contents
 
@@ -54,7 +54,7 @@ Never upgrade a class in a report. An S or J statement presented as O is a repor
 | O | Crawl budget guidance targets sites with 1M+ pages changing weekly, 10k+ pages changing daily, or a large share of "Discovered - currently not indexed". Google calls these rough estimates. | https://developers.google.com/crawling/docs/crawl-budget | |
 | O | Crawl capacity rises with healthy, fast responses and falls with slowdowns, 5xx and 429. Demand depends on perceived inventory, popularity and staleness. | same | |
 | O | Do not use noindex to save crawl budget (the page is still fetched), and do not use robots.txt to "reallocate" budget. | same | |
-| O | To slow crawling urgently, return 500, 503 or 429 for a couple of hours, at most 1-2 days. Longer risks URLs being dropped. | https://developers.google.com/search/docs/crawling-indexing/reduce-crawl-rate | Applies to the whole hostname |
+| O | To slow crawling urgently, return 500, 503 or 429 for a couple of hours, at most 1-2 days. Longer risks URLs being dropped. | https://developers.google.com/crawling/docs/crawlers-fetchers/reduce-crawl-rate | Applies to the whole hostname |
 | O | Technical minimum for indexing: Googlebot is not blocked, the page returns 200, the page has indexable content. Meeting it does not guarantee indexing. | https://developers.google.com/search/docs/essentials/technical | |
 
 ## Robots.txt and robots meta
@@ -206,9 +206,9 @@ Never upgrade a class in a report. An S or J statement presented as O is a repor
 | O | Generative AI performance report: clicks, impressions and CTR by page, country, date and device. | https://support.google.com/webmasters/answer/16984139 | No query dimension |
 | O | Google Search traffic is identifiable by the Referer origin; UK AI links carry `googsrc=ai-uk`. | https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic | |
 | V | OpenAI: `OAI-SearchBot` (search), `GPTBot` (training), `ChatGPT-User` (user-triggered; robots.txt may not apply), `OAI-AdsBot`. Changes take about 24 hours. IP lists at `openai.com/{searchbot,gptbot,chatgpt-user,adsbot}.json`. | https://developers.openai.com/api/docs/bots | |
-| V | Anthropic: `ClaudeBot` (training), `Claude-SearchBot` (search quality), `Claude-User` (user-triggered). Honours robots.txt and `Crawl-delay`. IP list at `https://claude.com/crawling/bots.json`. | https://support.claude.com/en/articles/8896518 | |
-| V | Perplexity: `PerplexityBot` (search), `Perplexity-User` (generally ignores robots.txt). Up to 24 hours for changes. | https://docs.perplexity.ai/guides/bots | |
-| V | Microsoft: Microsoft Copilot sends its web search queries to the Bing search service and builds answers from the results. | https://learn.microsoft.com/en-us/copilot/microsoft-365/manage-public-web-access | Says nothing about how pages are chosen |
+| V | Anthropic: `ClaudeBot` (training), `Claude-SearchBot` (search quality), `Claude-User` (user-triggered). Honours robots.txt and `Crawl-delay`. IP list at `https://claude.com/crawling/bots.json`. | https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler | |
+| V | Perplexity: `PerplexityBot` (search), `Perplexity-User` (generally ignores robots.txt). Up to 24 hours for changes. | https://docs.perplexity.ai/docs/resources/perplexity-crawlers | |
+| V | Microsoft: Microsoft Copilot sends its web search queries to the Bing search service and builds answers from the results. | https://learn.microsoft.com/en-us/microsoft-365/copilot/manage-public-web-access | Says nothing about how pages are chosen |
 | V | Apple: `Applebot` respects robots.txt and ignores crawl-delay. Without its own group it follows the Googlebot group. `Applebot-Extended` does not crawl; it only controls training use. | https://support.apple.com/en-us/119829 | |
 
 ## Security and spam
@@ -227,8 +227,8 @@ Never upgrade a class in a report. An S or J statement presented as O is a repor
 | Class | Key finding | Source | Limitation |
 |---|---|---|---|
 | O | Bing crawlers: Bingbot, AdIdxBot, BingPreview, MicrosoftPreview, BingVideoPreview. Verify with the Verify Bingbot tool. Crawl rate is adjustable in Webmaster Tools. | https://www.bing.com/webmasters/help/which-crawlers-does-bing-use-8c184ec0 | |
-| O | Bing honours `crawl-delay` per host, and it overrides the Webmaster Tools setting. | https://blogs.bing.com/webmaster/May-2012/To-crawl-or-not-to-crawl,-that-is-BingBot-s-questi/ | Old post, read through a search excerpt |
-| O | Bingbot reverse DNS ends in `search.msn.com`. | https://blogs.bing.com/webmaster/2012/08/31/how-to-verify-that-bingbot-is-bingbot | Read through a search excerpt |
+| O | Bing honours `crawl-delay` per host, and it overrides the Webmaster Tools setting. | https://blogs.bing.com/webmaster/2012/5/To-crawl-or-not-to-crawl,-that-is-BingBot-s-questi/ | Old post, read through a search excerpt |
+| O | Bingbot reverse DNS ends in `search.msn.com`. | https://blogs.bing.com/webmaster/2012/8/How-to-Verify-that-Bingbot-is-Bingbot/ | Read through a search excerpt |
 | O | IndexNow: POST to `https://api.indexnow.org/indexnow`, up to 10,000 URLs, key file on the host. Participants: Amazon, Bing, Naver, Seznam, Yandex, Yep. **Google does not participate.** No indexing guarantee. | https://www.indexnow.org/faq | |
 
 ## Tools and vendors
@@ -240,20 +240,20 @@ Never upgrade a class in a report. An S or J statement presented as O is a repor
 | O | OAuth scope `webmasters.readonly` gives read-only access to the Search Console API. | https://developers.google.com/webmaster-tools/v1/how-tos/authorizing | |
 | V | `gcloud auth application-default login` needs an own OAuth client (`--client-id-file`) for scopes outside Google Cloud. | https://docs.cloud.google.com/sdk/gcloud/reference/auth/application-default/login | The route through gcloud was not run for this skill |
 | O | Rich Results Test: result links are valid for about 90 days. It does not support site names; for those use the Schema Markup Validator. | https://support.google.com/webmasters/answer/7445569 and https://developers.google.com/search/docs/appearance/site-names | |
-| V | Looker Studio was renamed Data Studio on 16 April 2026. The Search Console connector offers site or URL impressions per data source, not both. | https://docs.cloud.google.com/data-studio/release-notes and https://docs.cloud.google.com/looker/docs/studio/connect-to-search-console | |
+| V | Looker Studio was renamed Data Studio on 16 April 2026. The Search Console connector offers site or URL impressions per data source, not both. | https://docs.cloud.google.com/data-studio/release-notes and https://docs.cloud.google.com/data-studio/connect-to-search-console | |
 | O | The Google Trends API is an alpha with applications; it covers a rolling five years. | https://developers.google.com/search/apis/trends | |
 | V | CrUX Vis shows the data of the CrUX History API without a key. | https://developer.chrome.com/docs/crux/vis | |
 | V | The DevTools Performance panel shows local LCP, CLS and INP and can compare them with field data after a one-time setup. | https://developer.chrome.com/docs/devtools/performance/overview | |
-| V | Bing Webmaster Tools "AI Performance" (preview, February 2026) shows citations, cited pages and sample grounding queries. | https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview | A sample; says nothing about rank |
-| V | Ahrefs Free (formerly Ahrefs Webmaster Tools): verified sites only, 5,000 crawl credits per project and month, counted for HTML pages with status 200. The MCP server needs the Lite plan or higher. | https://ahrefs.com/webmaster-tools and https://docs.ahrefs.com/docs/mcp/reference/introduction | Plans change |
-| V | Semrush Site Audit: 100 pages a month without a paid plan, 100,000 Pro, 300,000 Guru, 1,000,000 Business; 20,000 per audit (100,000 Business). API v3 for the audit is deprecated in favour of v4. | https://www.semrush.com/kb/338-how-many-pages-can-i-crawl-in-an-audit and https://developer.semrush.com/api/v3/projects/site-audit/ | Plans change |
+| V | Bing Webmaster Tools "AI Performance" (preview, February 2026) shows citations, cited pages and sample grounding queries. | https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview | A sample; says nothing about rank |
+| V | Ahrefs Free (formerly Ahrefs Webmaster Tools): verified sites only, 5,000 crawl credits per project and month, counted for HTML pages with status 200. The MCP server needs the Lite plan or higher. | https://ahrefs.com/webmaster-tools and https://docs.ahrefs.com/en/mcp/docs/introduction | Plans change |
+| V | Semrush Site Audit: 100 pages a month without a paid plan, 100,000 Pro, 300,000 Guru, 1,000,000 Business; 20,000 per audit (100,000 Business). API v3 for the audit is deprecated in favour of v4. | https://www.semrush.com/kb/31-site-audit and https://developer.semrush.com/api/v3/projects/site-audit/ | Plans change |
 | V | DataForSEO OnPage: $0.00015 per page, $0.0015 with JavaScript, $0.0051 with browser rendering. | https://dataforseo.com/help-center/cost-of-onpage-api-parameters | Prices change |
-| V | Sitebulb: 14-day trial, 10,000 or 500,000 URLs per audit depending on the desktop plan, scheduling only in Pro; exports can be saved automatically per project. | https://sitebulb.com/pricing/ and https://support.sitebulb.com/en/articles/9854016-data-exports-settings | Plans change |
+| V | Sitebulb: 14-day trial, 10,000 or 500,000 URLs per audit depending on the desktop plan, scheduling only in Pro; exports can be saved automatically per project. | https://sitebulb.com/subscriptions/pricing/index/ and https://support.sitebulb.com/en/articles/9854016-data-exports-settings | Plans change |
 | V | JetOctopus, Oncrawl and Lumar: crawl, logs, integrations, API or MCP as described on their own sites. | https://jetoctopus.com/, https://www.oncrawl.com/ and https://www.lumar.io/platform/ | Marketing pages; not tested |
 | V | Chrome DevTools MCP server by the Chrome team; performance tools may send URLs to the CrUX API unless switched off. | https://github.com/ChromeDevTools/chrome-devtools-mcp | |
 | V | `claude -p` runs Claude Code without interaction and loads hooks and MCP servers of the folder unless `--bare` is used. | https://code.claude.com/docs/en/headless | |
-| S | WebPageTest: the free plan has no API; the number of free runs differs between sources (150 or 300 a month). | https://api.webpagetest.org/signup | Read through a search excerpt |
-| S | Bing Site Scan: 10,000 pages a month. | https://www.searchenginejournal.com/bing-site-scan-tool-audits-sites-for-technical-seo-issues/371480 | From 2020 |
+| V | WebPageTest belongs to LogicMonitor. One test needs no account. The free account has 150 runs a month and 30 places. API, private tests and schedules need the Professional plan. | https://www.logicmonitor.com/webpagetest | Read on 2026-12-26. The page gives two figures for the free history, 6 and 60 days |
+| S | Bing Site Scan: 10,000 pages a month. | https://www.searchenginejournal.com/bing-site-scan-tool-audits-sites-for-technical-seo-issues/371480/ | From 2020 |
 | S | Screaming Frog command-line options for version 24. | https://chrisleverseo.com/forum/t/screaming-frog-seo-spider-cli.150/ | Third party; confirm with `--help` |
 
 ## CMS and frameworks

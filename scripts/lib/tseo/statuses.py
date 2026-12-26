@@ -8,6 +8,7 @@ from .issues import make_issue
 from .links import broken_links, link_rows
 from .net import REDIRECT_CODES
 from .records import index_by_url, indexable_pages, is_html, resolve_chain, robots_directives, soft_404_signals
+from .robots import UNREACHABLE as ROBOTS_UNREACHABLE
 from .urls import bare_host, host_of
 
 Rows = List[Dict[str, Any]]
@@ -172,9 +173,11 @@ def analyze_indexability(records: Sequence[Dict[str, Any]], template_hash: Optio
     add("robots_meta_unknown", unknown)
     add("page_nofollow", nofollow)
 
-    blocked = [r for r in records if r["indexability"]["state"] == "blocked_by_robots" and (r.get("inlinks") or r.get("in_sitemap"))]
-    add("robots_blocked_linked", [{"url": r["url"], "observed": (r.get("robots") or {}).get("explanation"),
-                                   "expected": "crawlable, if this URL should rank"} for r in blocked])
+    # An unreadable robots.txt is a fault of the server (robots_unreachable), not a rule that blocks pages.
+    blocked = [(r["url"], (r.get("robots") or {}).get("explanation")) for r in records
+               if r["indexability"]["state"] == "blocked_by_robots" and (r.get("inlinks") or r.get("in_sitemap"))]
+    add("robots_blocked_linked", [{"url": url, "observed": reason, "expected": "crawlable, if this URL should rank"}
+                                  for url, reason in blocked if reason != ROBOTS_UNREACHABLE])
     soft = []
     for record in records:
         if record["indexability"]["state"] == "indexable":

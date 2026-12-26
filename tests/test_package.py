@@ -24,7 +24,14 @@ from tseo.reporting import validate_findings
 from tseo.robots import RobotsFile
 from tseo.structured_data import analyze_structured_data
 
-DOCS = sorted(path for path in ROOT.rglob("*.md") if "node_modules" not in path.parts)
+
+
+def own_files(pattern):
+    """Files of the skill, without hidden folders such as .git or .claude."""
+    return sorted(path for path in ROOT.rglob(pattern) if not any(part.startswith(".") or part == "node_modules" for part in path.relative_to(ROOT).parts))
+
+
+DOCS = own_files("*.md")
 REFERENCES = ROOT / "references"
 MODULES = [REFERENCES / f"{name}.md" for name in (
     "search-engine-fundamentals", "crawlability-indexability", "technical-crawling", "url-architecture", "http-status-redirects", "canonicalization",
@@ -458,7 +465,7 @@ class HygieneTests(unittest.TestCase):
         self.assertIn(f"Version {VERSION}", text(ROOT / "README.md"))
 
     def test_syntax_works_on_python_3_9(self):
-        for path in sorted(ROOT.rglob("*.py")):
+        for path in own_files("*.py"):
             with self.subTest(name(path)):
                 source = text(path)
                 ast.parse(source, feature_version=(3, 9))
