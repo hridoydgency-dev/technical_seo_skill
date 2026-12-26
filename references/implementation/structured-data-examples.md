@@ -5,6 +5,7 @@ Read this to write or check JSON-LD for a certain type. Concept, integrity rules
 ## Contents
 
 - [Before writing markup](#before-writing-markup)
+- [Generate instead of typing](#generate-instead-of-typing)
 - [Validate every type](#validate-every-type)
 - Company and site: [Organization](#organization) · [LocalBusiness](#localbusiness) · [WebSite and WebPage](#website-and-webpage) · [BreadcrumbList](#breadcrumblist) · [Service](#service)
 - Content: [Article and BlogPosting](#article-and-blogposting) · [Person and ProfilePage](#person-and-profilepage) · [VideoObject](#videoobject) · [ImageObject](#imageobject) · [Recipe](#recipe) · [Course](#course)
@@ -21,6 +22,17 @@ Read this to write or check JSON-LD for a certain type. Concept, integrity rules
 5. **Special cases first:** sold out, no reviews, no image, quotes in the title, cancelled, expired.
 
 "Required" and "recommended" below mean Google's documentation for the feature, checked on 2026-12-22. Meeting them makes a page eligible. It never guarantees a display.
+
+## Generate instead of typing
+
+The examples below show the target. This script produces it from facts, for these types and their subtypes:
+
+```
+scripts/structured-data/generate_jsonld.py --fact-sheet LocalBusiness --out branch.json
+scripts/structured-data/generate_jsonld.py --data branch.json
+```
+
+It accepts simple values (`"price": "189,00 €"`, `"opening_hours": "Mon-Fri 10:00-19:00"`), writes the documented form, and leaves gaps open. Steps, limits and requests to decline: [schema-generation.md](../../workflows/schema-generation.md).
 
 ## Validate every type
 

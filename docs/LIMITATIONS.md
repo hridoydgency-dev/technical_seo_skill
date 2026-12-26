@@ -5,6 +5,7 @@ Read this before relying on a result, and pass on what applies in a report.
 ## Contents
 
 - [What the scripts cannot see](#what-the-scripts-cannot-see)
+- [Limits of the markup generator](#limits-of-the-markup-generator)
 - [Not tested with real accounts](#not-tested-with-real-accounts)
 - [Examples that were not executed](#examples-that-were-not-executed)
 - [Facts from secondary sources](#facts-from-secondary-sources)
@@ -27,6 +28,15 @@ Read this before relying on a result, and pass on what applies in a report.
 
 A crawl is a sample as soon as it reaches a limit. The output then says so, and orphan or duplicate findings become candidates.
 
+## Limits of the markup generator
+
+- It reads headings, breadcrumbs, images, Open Graph and product metadata, contact links and existing JSON-LD. Prices, ratings or addresses in running text are not picked up, because a wrong guess would become a false statement. Supply them.
+- "Visible" is compared with the text of the raw HTML. Text that scripts add, and text inside pictures, is reported although visitors see it.
+- 22 types have a fact sheet, their subtypes use the same one. Other types of Schema.org work from a data file, with a check of names and formats, but without Google's requirements.
+- Requirements and names are those of December 2026 and Schema.org 30.1.
+- Samples of 20 types passed the Schema Markup Validator of schema.org without errors or warnings on 26 December 2026. Google's Rich Results Test could not be run, because the browser used for the test blocks a part of that page. Paste every block there before it goes live.
+- Names such as `Europe/Berlin` for `--timezone` need the time zone data of the system. On Windows give an offset, or install the data with `pip install tzdata`.
+
 ## Not tested with real accounts
 
 No credentials were available during development. These scripts were tested with answers in the documented format and a simulated network:
@@ -42,7 +52,7 @@ The way to an access token through the Google Cloud command line is described fr
 | Kind of example | What was checked |
 |---|---|
 | Python | Compiles. The sitemap generator and the converter for redirect maps were run |
-| JSON-LD | All examples pass the validator of this skill, not Google's test |
+| JSON-LD | All examples pass the validator of this skill. Generated samples also passed the Schema Markup Validator, not Google's test |
 | XML, robots.txt | Parsed and checked |
 | JavaScript | Syntax checked by Node.js |
 | Nginx, Apache | Compared with the vendor documentation. The redirect rules were checked with a small model, not on a server |

@@ -1,6 +1,6 @@
 # Implementation status
 
-Version 1.0.0, state of 26 December 2026.
+Version 1.1.0, state of 26 December 2026.
 
 ## Contents
 
@@ -19,10 +19,10 @@ Version 1.0.0, state of 26 December 2026.
 
 | State | What |
 |---|---|
-| Completed and tested | Crawler, robots.txt, sitemaps, status codes, redirects, canonical, metadata, links, structured data, hreflang, URLs, indexability, comparison of crawls, scoring, five report types, log analysis, verification of crawlers, comparison of raw and rendered HTML |
+| Completed and tested | Crawler, robots.txt, sitemaps, status codes, redirects, canonical, metadata, links, structured data, hreflang, URLs, indexability, comparison of crawls, scoring, five report types, generation of schema markup, log analysis, verification of crawlers, comparison of raw and rendered HTML |
 | Completed, tested only with recorded answers | PageSpeed Insights, Chrome UX Report, URL Inspection, Search Analytics |
 | Completed, checked but not executed | Code examples for PHP, WordPress, Nginx, Apache, Shopify and JavaScript frameworks |
-| Completed text | 18 knowledge modules, 25 playbooks, 10 workflows, 33 tools, 6 implementation guides, templates, documentation |
+| Completed text | 18 knowledge modules, 25 playbooks, 11 workflows, 33 tools, 6 implementation guides, templates, documentation |
 | Not available | Real Google accounts, commercial crawlers, a second operating system, older Python versions, a fresh Claude Code session for the activation test |
 
 "Tested" means: an automated test in `tests/` checks the behaviour with pages of known content, and the script was also run against public websites where a network is needed.
@@ -33,8 +33,8 @@ Version 1.0.0, state of 26 December 2026.
 |---|---|---|---|
 | 1 Foundation | Complete | `SKILL.md`, structure, conventions checked in the official documentation | |
 | 2 Knowledge base | Complete | 18 modules | Repeat the check of facts every six months |
-| 3 Workflows | Complete | 10 workflows, 18 audit types | |
-| 4 Scripts | Complete | 37 scripts, shared library, 122 issue codes | First run with real API keys |
+| 3 Workflows | Complete | 11 workflows, 18 audit types | |
+| 4 Scripts | Complete | 38 scripts, shared library, 123 issue codes | First run with real API keys |
 | 5 Playbooks | Complete | 25 playbooks | |
 | 6 Implementation library | Complete | 43 recipes and examples for 21 schema types | Run server and PHP examples on a test installation |
 | 7 Reports | Complete | 5 report types, templates, worked example | |
@@ -55,7 +55,7 @@ All modules are complete. Common tests for all: required sections, working links
 | [Canonicalization](../references/canonicalization.md) | Canonicalization, redirects and status codes | Canonical scripts: `test_page_analysis.py`, `test_html_records.py` | Google's choice only in Search Console | |
 | [JavaScript SEO](../references/javascript-seo.md) | JavaScript; CMS and frameworks | `compare_rendered`, `compare_user_agents`: `test_performance_render.py` | Local browser, not Google's renderer | Check examples with each major framework version |
 | [Core Web Vitals](../references/core-web-vitals.md) | Performance | `psi_report`, `crux_report`: `test_performance_render.py` | Not run with a real key | First run with a key |
-| [Structured data](../references/structured-data.md) | Structured data | `extract_jsonld`, `validate_structured_data`: `test_schema_hreflang.py` | JSON-LD only | Update `schema_rules.json` when Google changes a type |
+| [Structured data](../references/structured-data.md) | Structured data | `extract_jsonld`, `validate_structured_data`: `test_schema_hreflang.py`. `generate_jsonld`: `test_schema_generator.py` | JSON-LD only | Update `schema_rules.json` when Google changes a type, and the vocabulary after a release of Schema.org |
 | [International SEO](../references/international-seo.md) | International and mobile | `check_hreflang`: `test_schema_hreflang.py` | | |
 | [Ecommerce SEO](../references/ecommerce-seo.md) | Sitemaps, URLs, links and facets; structured data | `detect_parameters`, `find_duplicates`: `test_links_urls.py`, `test_page_analysis.py` | No access to Merchant Center | |
 | [WordPress SEO](../references/wordpress-seo.md) | CMS and frameworks | `run_audit`: `test_reporting.py` | Defaults of SEO plugins differ by version | |
@@ -84,7 +84,7 @@ All 25 are complete, each with the same 14 sections. The tests require every sec
 
 | Part | State | Files | Tests | Known limits |
 |---|---|---|---|---|
-| Workflows | Complete | 10 files in `workflows/` | `test_workflow.py` runs the way from the first audit to the validation report | |
+| Workflows | Complete | 11 files in `workflows/` | `test_workflow.py` runs the way from the first audit to the validation report | |
 | Audit types | Complete | 18 types in [audit-types.md](../workflows/audit-types.md) | Commands run in `test_documented_commands.py` | |
 | Tools | Complete | 33 tools in 12 files in `tools/` | Structure and links | No licences for Screaming Frog, Sitebulb, JetOctopus, Oncrawl, Lumar, Ahrefs, Semrush. Described from documentation, partly from secondary sources |
 | Templates | Complete | 10 files in `templates/` | `test_samples.py` reads the CSV and JSON templates with the scripts | |
@@ -104,7 +104,7 @@ All 25 are complete, each with the same 14 sections. The tests require every sec
 
 ## Scripts
 
-The 29 functions of the specification are covered by 37 scripts. Options and formats: [SCRIPTS.md](SCRIPTS.md).
+The 29 functions of the specification are covered by 37 scripts. Version 1.1.0 adds one for generating markup. Options and formats: [SCRIPTS.md](SCRIPTS.md).
 
 | Functions | Scripts | Tests | Run live |
 |---|---|---|---|
@@ -116,7 +116,8 @@ The 29 functions of the specification are covered by 37 scripts. Options and for
 | Canonical extraction and conflicts | `canonical/` (2) | `test_page_analysis.py`, `test_html_records.py` | Yes |
 | Titles, descriptions, H1, duplicates, missing data, alt text | `metadata/` (4) | `test_page_analysis.py` | Yes |
 | Links, broken links, orphans | `links/` (3) | `test_links_urls.py` | Yes |
-| JSON-LD | `structured-data/` (2) | `test_schema_hreflang.py` | Yes |
+| JSON-LD: extract, validate | `structured-data/` (2) | `test_schema_hreflang.py` | Yes |
+| JSON-LD: generate | `structured-data/generate_jsonld.py` | `test_schema_generator.py` | Yes, public pages. Samples of 20 types accepted by the Schema Markup Validator, Google's test not run |
 | hreflang | `hreflang/check_hreflang.py` | `test_schema_hreflang.py` | Partly |
 | URL normalization, parameters | `urls/` (2) | `test_urls.py`, `test_links_urls.py` | Yes |
 | Indexability | `indexability/classify_indexability.py` | `test_html_records.py`, `test_page_analysis.py` | Yes |
@@ -135,10 +136,10 @@ Edge cases with tests: malformed HTML, missing metadata, several canonicals, inv
 | 1 Valid skill | `claude plugin validate --strict` of Claude Code 2.1.355 accepts it. Name, description, keys and size are tested as well |
 | 2 Detailed `SKILL.md` | Rules, modes, workflow selection, procedure, scripts, map of references, report |
 | 3 Knowledge modules | 18 of 18, sections and minimum length tested |
-| 4 Workflows | 10 |
+| 4 Workflows | 11 |
 | 5 Playbooks | 25 of 25 |
 | 6 Tool documentation | 33 tools, nine fields each |
-| 7 Scripts | 37, covering 29 functions |
+| 7 Scripts | 38, covering 29 functions and the generation of markup |
 | 8 Tests pass | `python tests/run_tests.py` |
 | 9 Developer examples | 43 recipes, each with test and rollback |
 | 10 Report templates | 5 reports and further templates |

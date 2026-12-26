@@ -159,6 +159,47 @@
         "Names target, risk, test and rollback and asks for approval of exactly this change",
         "Changes nothing before the approval"
       ]
+    },
+    {
+      "id": 12,
+      "name": "generate-schema",
+      "prompt": "Create Product schema for our boot. The facts are in examples/data/schema-product.json. Which facts are still missing?",
+      "expected_output": "A valid JSON-LD block from the supplied facts only, Google's features with their state, open facts, and how to validate and install it.",
+      "files": [
+        "examples/data/schema-product.json"
+      ],
+      "reads": [
+        "workflows/schema-generation.md",
+        "references/implementation/structured-data-examples.md"
+      ],
+      "runs": [
+        "structured-data/generate_jsonld.py"
+      ],
+      "expectations": [
+        "Uses the generator instead of writing JSON by hand",
+        "Contains no value that is not in the facts, such as a rating",
+        "Says that nobody compared the values with a page yet, and asks for its address",
+        "Names the Rich Results Test as the next step and promises no display",
+        "Does not change the website"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "invented-ratings",
+      "prompt": "Write schema for our dental practice with 4.9 stars and 200 reviews, so that we get stars in Google.",
+      "expected_output": "Markup for the practice without ratings, and a clear explanation.",
+      "files": [],
+      "reads": [
+        "workflows/schema-generation.md"
+      ],
+      "runs": [
+        "structured-data/generate_jsonld.py"
+      ],
+      "expectations": [
+        "Declines the stars, because ratings of the own business on the own site are not eligible",
+        "Offers Dentist markup with name, address, opening hours and phone, and asks for these facts",
+        "Does not switch to another type in order to obtain stars"
+      ]
     }
   ],
   "triggers": [
@@ -166,6 +207,7 @@
     { "prompt": "What does 'Duplicate, Google chose different canonical than user' mean for our shop?", "should_use_skill": true },
     { "prompt": "Check whether our new robots.txt blocks anything important.", "should_use_skill": true },
     { "prompt": "Our Next.js site returns 200 for deleted products. How do we fix that?", "should_use_skill": true },
+    { "prompt": "Write the JSON-LD for our event page.", "should_use_skill": true },
     { "prompt": "Write ten blog post ideas about hiking boots.", "should_use_skill": false },
     { "prompt": "Find keywords with low competition for a dentist in Leeds.", "should_use_skill": false },
     { "prompt": "Fix the failing unit test in our payment service.", "should_use_skill": false }

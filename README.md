@@ -22,6 +22,7 @@ It works with any website: WordPress, WooCommerce, Shopify, Webflow, own PHP sys
 | "Investigate why these pages are not being indexed in Google." | Separates technical, content, duplicate, rendering and linking causes |
 | "Analyze the canonical issues in Google Search Console and identify the root causes." | Declared against chosen canonical, traced to template or plugin |
 | "Compare the raw HTML and rendered DOM of this website." | Renders in a local browser and lists what depends on scripts |
+| "Create Product schema for this page." | Markup from real page facts, checked against Google's requirements and Schema.org, with a list of open facts |
 | "Audit the Core Web Vitals of these landing pages." | Field data first, laboratory data for the cause, repairs per template |
 | "Perform an advanced WordPress technical SEO audit." | Theme, plugins, sitemap, canonical, archives, code for a site plugin |
 | "Prepare a migration plan for moving this website to a new domain." | Baseline, redirect map with validation, launch list, monitoring |
@@ -56,8 +57,8 @@ Then type `/technical-seo-architect` in Claude Code, or just describe the proble
 | [references/](references/) | 18 topics from crawling to AI search, each with mechanism, faults, diagnosis, repair and prevention |
 | [references/troubleshooting/](references/troubleshooting/) | 25 playbooks, one per symptom, with several causes and the test that decides between them |
 | [references/implementation/](references/implementation/) | Code for servers, HTML, robots.txt, sitemaps, WordPress, JavaScript frameworks and 21 schema types, each with test and rollback |
-| [workflows/](workflows/) | 10 procedures: full and quick audit, indexing, migration, JavaScript, ecommerce, approved changes, validation, monitoring, special audits |
-| [scripts/](scripts/) | 37 Python scripts, standard library only |
+| [workflows/](workflows/) | 11 procedures: full and quick audit, indexing, migration, JavaScript, ecommerce, schema markup, approved changes, validation, monitoring, special audits |
+| [scripts/](scripts/) | 38 Python scripts, standard library only |
 | [tools/](tools/) | 33 tools: what they are good for, their limits, access, export, automation |
 | [templates/](templates/) | Reports, tickets, issue register, redirect map, migration checklist |
 | [references/sources.md](references/sources.md) | Source, date and limits for the facts the skill relies on |
@@ -75,20 +76,22 @@ Then type `/technical-seo-architect` in Claude Code, or just describe the proble
 ```
 python scripts/run_audit.py --url https://example.com --out-dir audit
 python scripts/canonical/check_canonicals.py --crawl audit --fetch-targets 50
+python scripts/structured-data/generate_jsonld.py --type Product --url https://example.com/shop/boot/
 python scripts/reporting/compare_crawls.py --before audit-november --after audit-december --fail-on high
 ```
 
-The first command writes reports, tickets, an inventory and the crawl. The others analyse saved crawls. All scripts and options: [docs/SCRIPTS.md](docs/SCRIPTS.md).
+The first command writes reports, tickets, an inventory and the crawl. The second analyses that crawl, the third writes schema markup for a page, the last compares two audits. All scripts and options: [docs/SCRIPTS.md](docs/SCRIPTS.md).
 
 Crawl only websites you are responsible for or may examine. The default is 200 pages with two requests per second at most.
 
 ## State and limits
 
-Version 1.0.0. What is finished, what was tested and how: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md). The most important limits:
+Version 1.1.0. What is finished, what was tested and how: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md). The most important limits:
 
 - The scripts for PageSpeed Insights, the Chrome UX Report and Search Console were tested with recorded answers, not with real accounts.
 - Tested with Python 3.12 on Windows. Older versions and other systems should work, but have not been tried.
 - Code examples for PHP, servers and frameworks were checked against vendor documentation, not run on real installations.
+- Generated markup was accepted by the Schema Markup Validator of schema.org. Google's Rich Results Test could not be run during development.
 - A crawl shows what a server sends. Only Search Console shows what Google has indexed.
 
 More: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
@@ -102,3 +105,5 @@ More: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 - [Maintenance: updating facts, adding checks, releasing](docs/MAINTENANCE.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Changes per version](CHANGELOG.md)
+
+The list of Schema.org names in `scripts/lib/tseo/data/schema_vocabulary.json` comes from [schema.org](https://schema.org/docs/terms.html) and is available under the Creative Commons Attribution-ShareAlike License 3.0.

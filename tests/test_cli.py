@@ -45,6 +45,7 @@ def jobs_for(base, folder):
         "find_broken_links": ("links/find_broken_links.py", ["--url", base, "--check-missing", "60", *NET]),
         "find_orphans": ("links/find_orphans.py", ["--crawl", crawl, "--site", base, "--known", f"gsc={folder / 'performance.csv'}", "--landing-pages", str(folder / "ga4.csv"), *NET]),
         "extract_jsonld": ("structured-data/extract_jsonld.py", ["--crawl", crawl]),
+        "generate_jsonld": ("structured-data/generate_jsonld.py", ["--data", str(DATA / "schema-product.json")]),
         "validate_structured_data": ("structured-data/validate_structured_data.py", ["--html", str(DATA / "product.html"), "--base-url", f"{SHOP}/boots/trail-boot"]),
         "check_hreflang": ("hreflang/check_hreflang.py", ["--url", f"{base}/en/", "--fetch-targets", "5", *NET]),
         "normalize_urls": ("urls/normalize_urls.py", ["--url", "HTTPS://Example.com:443/a/../b?utm_source=x#top", "--url", "https://example.com/B/", "--url", "nonsense", "--drop-tracking"]),
@@ -154,6 +155,8 @@ class ScriptResultTests(unittest.TestCase):
         self.assertEqual([row["type"] for row in report["rows"]], ["Organization", "Product"])
         self.assertIn("trailing comma", report["errors"][0]["message"])
         self.assertSummary("validate_structured_data", objects=2, **{"invalid values": 2})
+        self.assertSummary("generate_jsonld", pages=1, ready=1)
+        self.assertEqual(self.report("generate_jsonld")["rows"][0]["markup"]["offers"]["priceCurrency"], "EUR")
 
     def test_hreflang(self):
         self.assertEqual({issue["code"] for issue in self.report("check_hreflang")["issues"]}, {"hreflang_invalid_code", "hreflang_no_return", "hreflang_no_x_default"})

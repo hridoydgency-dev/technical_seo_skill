@@ -2,8 +2,9 @@
 """Validate JSON-LD against the properties Google documents per rich result.
 
 Reports syntax errors, missing required and recommended properties, badly formatted values,
-conflicting duplicates, retired features and policy risks. "Requirements met" means eligible
-in principle. It never means that a rich result will appear.
+names that Schema.org does not define, conflicting duplicates, retired features and policy
+risks. "Requirements met" means eligible in principle. It never means that a rich result will
+appear.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from tseo.inputs import add_source_args, load_source  # noqa: E402
 from tseo.issues import add_priority_args, rank_for  # noqa: E402
 from tseo.records import html_pages  # noqa: E402
 from tseo.structured_data import analyze_structured_data  # noqa: E402
+from tseo.vocabulary import release  # noqa: E402
 
 EXAMPLES = """  validate_structured_data.py --url https://example.com/product
   validate_structured_data.py --crawl crawl --out structured-data.csv
@@ -34,12 +36,12 @@ def main(argv=None) -> int:
     rows, issues = analyze_structured_data(source.records)
     pages = html_pages(source.records)
     report = source.report("validate_structured_data", summary={"pages": len(pages), "objects": len(rows), **Counter(row["result"] for row in rows)}, rows=rows,
-                           columns=["url", "type", "path", "feature", "result", "missing_required", "missing_recommended", "problems", "policy_risks"],
+                           columns=["url", "type", "path", "feature", "result", "missing_required", "missing_recommended", "problems", "unknown_terms", "policy_risks"],
                            issues=rank_for(args, issues))
     if not rows and not issues:
         report.limitations.append("No JSON-LD found in the raw HTML. Markup added by JavaScript needs compare_rendered.py or the Rich Results Test.")
-    report.limitations.append("Only JSON-LD is validated, against rules in data/schema_rules.json. Confirm with the Rich Results Test, and use "
-                              "validator.schema.org for types without a Google feature.")
+    report.limitations.append(f"Only JSON-LD is validated, against rules in data/schema_rules.json and the names in {release()}. Confirm with the "
+                              "Rich Results Test, and use validator.schema.org for types without a Google feature.")
     return emit(report, args)
 
 

@@ -1,8 +1,8 @@
 """JSON-LD extraction and validation against Google's documented requirements.
 
 "Valid" here means the markup parses and carries the properties Google documents for a
-feature. It never means a rich result will appear. Type and property names are not checked
-against the full Schema.org vocabulary; use https://validator.schema.org/ for that.
+feature. It never means a rich result will appear. Names of types and properties are checked
+against the Schema.org vocabulary in ``vocabulary.py``.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 from .issues import DATA, make_issue
 from .records import html_pages
 from .sitemaps import parse_lastmod
+from .vocabulary import is_a, unknown_names
 
 Rows = List[Dict[str, Any]]
 Node = Dict[str, Any]
@@ -44,7 +45,10 @@ def _parents() -> Dict[str, str]:
 
 def rule_type(name: str) -> Optional[str]:
     """Map a type to the type whose rules apply, or None when Google documents none."""
-    return name if name in rules()["types"] else _parents().get(name)
+    if name in rules()["types"] or name in _parents():
+        return name if name in rules()["types"] else _parents()[name]
+    # For these two Google asks for the most specific subtype, whichever it is.
+    return next((kind for kind in ("LocalBusiness", "Organization") if is_a(name, kind)), None)
 
 
 # --------------------------------------------------------------------------- parsing
@@ -128,10 +132,12 @@ def parse_page(record: Dict[str, Any]) -> Dict[str, Any]:
             context = json.dumps(root.get("@context", ""))
             if "schema.org" not in context.lower():
                 errors.append(f"{label}: @context is missing or does not reference schema.org")
+            # With own definitions in the context, unknown names may have a meaning.
+            only_schema = isinstance(root.get("@context"), str)
             if not types_of(root) and "@graph" not in root:
                 errors.append(f"{label}: no @type")
             for node, path in walk(root):
-                items.append({"block": number, "path": path, "node": node, "types": types_of(node)})
+                items.append({"block": number, "path": path, "node": node, "types": types_of(node), "only_schema": only_schema})
                 identifier = node.get("@id")
                 if isinstance(identifier, str):
                     # A full definition wins over a bare reference to the same @id.
@@ -279,7 +285,8 @@ def validate_page(record: Dict[str, Any]) -> Dict[str, Any]:
         problems = value_problems(node)
         row = {"url": record["url"], "type": "/".join(names), "path": item["path"] or "(root)", "block": item["block"],
                "feature": None, "result": "no Google rich result documented" if not kind else None,
-               "missing_required": [], "missing_recommended": [], "problems": problems, "policy_risks": []}
+               "missing_required": [], "missing_recommended": [], "problems": problems,
+               "unknown_terms": unknown_names(node, names) if item["only_schema"] else [], "policy_risks": []}
         if kind and set(node) - {"@type", "@context"} == {"@id"}:
             # A typed reference such as {"@type": "Organization", "@id": "#org"} is defined elsewhere.
             row["result"] = "reference" if len(ids.get(node["@id"], {})) > len(node) else "unresolved reference"
@@ -355,6 +362,8 @@ def analyze_structured_data(records: Sequence[Dict[str, Any]]) -> Tuple[Rows, Li
                                          if row["missing_required"]], "all properties Google requires for the feature")
         note("schema_invalid_value", [f"{row['type']}: {problem}" for row in result["rows"] for problem in row["problems"]],
              "values in the documented format")
+        note("schema_unknown_term", [f"{row['type']}: {term}" for row in result["rows"] for term in row["unknown_terms"]],
+             "names that Schema.org defines, on the type that has them")
         note("schema_missing_recommended", [f"{row['type']}: {', '.join(row['missing_recommended'])}" for row in result["rows"]
                                             if row["missing_recommended"] and row["result"] == "requirements met"
                                             and not rules()["types"][rule_type(row["type"].split("/")[0]) or "Offer"].get("nested")],

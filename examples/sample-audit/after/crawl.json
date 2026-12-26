@@ -35,7 +35,7 @@
     "delay": 0.5,
     "include_subdomains": false,
     "ignore_robots": false,
-    "user_agent": "TechnicalSEOArchitect/1.0.0 (read-only audit tool)"
+    "user_agent": "TechnicalSEOArchitect/1.1.0 (read-only audit tool)"
   },
   "robots": {
     "https://shop.example.com": {

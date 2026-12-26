@@ -26,6 +26,13 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(findings["site"], "https://example.com/")
         self.assertGreaterEqual(findings["summary"]["html_pages"], 1)
 
+    def test_markup_for_a_public_page(self):
+        data = cli_json("structured-data/generate_jsonld.py", "--type", "Product", "--type", "BreadcrumbList", "--set", "price=51.77", "--set", "currency=GBP",
+                                "--url", "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html")
+        self.assertEqual((data["rows"][0]["result"], data["rows"][0]["not_visible"]), ("ready", []))
+        trail = next(node for node in data["rows"][0]["markup"]["@graph"] if node["@type"] == "BreadcrumbList")
+        self.assertEqual([entry["name"] for entry in trail["itemListElement"]], ["Home", "Books", "Poetry", "A Light in the Attic"])
+
     def test_googlebot_verification_by_dns(self):
         agent = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
         rows = cli_json("logs/verify_bots.py", "--ip", "66.249.66.1", "--ip", "8.8.8.8", "--agent", agent, "--dns")["rows"]

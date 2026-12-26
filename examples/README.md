@@ -74,4 +74,6 @@ The files in [data/](data/) show the formats the scripts read. The automated tes
 | `ga4-landing-pages.csv` | Landing page report from Google Analytics | `links/find_orphans.py --landing-pages` |
 | `important-pages.csv` | URL and importance from 1 to 5 | `--important` in all scripts that rank issues |
 | `redirect-map.csv` | Old and new URL, with typical mistakes | `redirects/validate_redirect_map.py --map` |
+| `schema-product.json`, `schema-site.json` | Facts for one product, and for a home page with company, website and page | `structured-data/generate_jsonld.py --data` |
+| `schema-products.csv` | Facts for several products. The third price is unclear on purpose | `structured-data/generate_jsonld.py --data` |
 | `urls.txt` | One URL per line | `--url-file` in all scripts |

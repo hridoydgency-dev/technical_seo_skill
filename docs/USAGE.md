@@ -7,6 +7,7 @@ Requests, guidelines and commands for daily work. The skill must be installed fi
 - [Requests in Claude Code](#requests-in-claude-code)
 - [Guidelines](#guidelines)
 - [Read the results](#read-the-results)
+- [Generate schema markup](#generate-schema-markup)
 - [Run the scripts yourself](#run-the-scripts-yourself)
 - [Repeat an audit every month](#repeat-an-audit-every-month)
 - [Guard a release](#guard-a-release)
@@ -23,6 +24,7 @@ Open Claude Code in a separate folder for each website, because the results are 
 | Canonical issues | `/technical-seo-architect Analyze the canonical issues in this Search Console export` |
 | JavaScript | `/technical-seo-architect Compare the raw HTML and rendered DOM of https://example.com` |
 | Loading speed | `/technical-seo-architect Audit the Core Web Vitals of these landing pages and write developer tickets` |
+| Schema markup | `/technical-seo-architect Create Product and BreadcrumbList schema for https://example.com/shop/boot/` |
 | WordPress | `/technical-seo-architect Perform an advanced WordPress technical SEO audit of https://example.com` |
 | Move to a new domain | `/technical-seo-architect Prepare a migration plan from example.com to example.org` |
 | Before a release | `/technical-seo-architect Review staging.example.com against www.example.com before deployment` |
@@ -76,6 +78,36 @@ How sure a finding is:
 
 "Indexable" means that a page may be indexed. Whether Google has indexed it is visible only in Search Console.
 
+## Generate schema markup
+
+The generator writes JSON-LD from facts, from a page, or from both. It follows the requirements of Google Search Central and the names of Schema.org. It never invents a fact: gaps are listed, and unclear values such as `1.299` or `05/08/2027` are refused.
+
+```
+python scripts/structured-data/generate_jsonld.py --list-types
+python scripts/structured-data/generate_jsonld.py --fact-sheet Product --out product.json
+```
+
+Fill in `product.json` with what the page shows and leave the rest `null`. Then:
+
+```
+python scripts/structured-data/generate_jsonld.py --data product.json --url https://example.com/shop/boot/
+```
+
+Or let it read the page and add single facts:
+
+```
+python scripts/structured-data/generate_jsonld.py --type Product --type BreadcrumbList --url https://example.com/shop/boot/ --set price=189.00 --set currency=EUR
+```
+
+| Result | Meaning |
+|---|---|
+| `ready` | Google's requirements are met |
+| `check` | A value is not in the visible text of the page. Compare it before you use the markup |
+| `incomplete` | Required facts are missing or unreadable, and nothing is written |
+| `refused` | The markup would break a guideline, for example stars for the own company |
+
+Test the block in the [Rich Results Test](https://search.google.com/test/rich-results) before it goes live. Tables with many pages, crawls, repair of old markup and the way into the website: [schema-generation.md](../workflows/schema-generation.md).
+
 ## Run the scripts yourself
 
 Everything also works without Claude. Go to the folder of the skill, on macOS and Linux:
@@ -124,7 +156,7 @@ python scripts/hreflang/check_hreflang.py --url https://example.com/ --fetch-tar
 python scripts/rendering/compare_rendered.py --url https://example.com/
 ```
 
-Use `python3` where `python` is not found. `--help` explains each script, `--out result.csv` saves the complete result. All 37 scripts with all options: [SCRIPTS.md](SCRIPTS.md).
+Use `python3` where `python` is not found. `--help` explains each script, `--out result.csv` saves the complete result. All 38 scripts with all options: [SCRIPTS.md](SCRIPTS.md).
 
 ## Repeat an audit every month
 

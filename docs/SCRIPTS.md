@@ -604,13 +604,49 @@ scripts/structured-data/extract_jsonld.py --crawl crawl --type Product --out pro
 scripts/structured-data/extract_jsonld.py --html page.html --base-url https://example.com/product --all
 ```
 
+### generate_jsonld.py
+
+`scripts/structured-data/generate_jsonld.py`
+
+Generate JSON-LD structured data from facts, from pages, or from both.
+
+Facts come from a JSON or CSV file, from `--set` and from the page itself: headings, breadcrumbs, Open Graph and product metadata, contact links and markup that is already there. Every value is brought into the form that Google Search Central documents, every name is checked against the Schema.org vocabulary, and the result runs through the validator of this toolkit.
+
+Nothing is invented. Missing or unreadable facts are listed and the markup is held back. With a page, the script also reports values that visitors cannot see there. It writes files, never to a website.
+
+| Option | Meaning |
+|---|---|
+| `--list-types` | list the types with a fact sheet and what Google requires for them |
+| `--fact-sheet TYPE` | write an empty sheet to fill in, as JSON, or as CSV header with `--out` FILE.csv |
+| `--type TYPE` | type to generate, such as Product or Dentist; repeatable when pages are read |
+| `--data FILE` | facts as JSON or CSV; with pages, matched by url |
+| `--set NAME=VALUE` | one fact, stronger than all other sources; repeatable. With several types it goes to the first that knows it, or write Product.name=VALUE |
+| `--timezone ZONE` | offset such as +01:00, or a name such as Europe/Berlin, for times without one |
+| `--json-only` | write plain JSON instead of a script element |
+| `--out-dir DIR` | write one file per page into this folder |
+| `--force` | replace files in `--out-dir` |
+| `--allow-incomplete` | also write markup that lacks required facts, for drafts |
+| `--reviews-of-others` | confirm that ratings of a company or shop come from a site that reviews other businesses |
+| `--check-images` | request the images and test whether Google may fetch them (at most 50 per page) |
+
+Shared options: [output](#output), [pages to analyse](#pages-to-analyse), [network](#network).
+
+```
+scripts/structured-data/generate_jsonld.py --list-types
+scripts/structured-data/generate_jsonld.py --fact-sheet Product --out product.json
+scripts/structured-data/generate_jsonld.py --data product.json
+scripts/structured-data/generate_jsonld.py --type Product --url https://example.com/shop/boot/ --set price=189.00 --set currency=EUR
+scripts/structured-data/generate_jsonld.py --type Product --data products.csv --base-url https://example.com --out-dir schema
+scripts/structured-data/generate_jsonld.py --type WebPage --type BreadcrumbList --crawl audit --out-dir schema
+```
+
 ### validate_structured_data.py
 
 `scripts/structured-data/validate_structured_data.py`
 
 Validate JSON-LD against the properties Google documents per rich result.
 
-Reports syntax errors, missing required and recommended properties, badly formatted values, conflicting duplicates, retired features and policy risks. "Requirements met" means eligible in principle. It never means that a rich result will appear.
+Reports syntax errors, missing required and recommended properties, badly formatted values, names that Schema.org does not define, conflicting duplicates, retired features and policy risks. "Requirements met" means eligible in principle. It never means that a rich result will appear.
 
 Shared options: [output](#output), [pages to analyse](#pages-to-analyse), [network](#network), [priorities](#priorities).
 

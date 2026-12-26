@@ -1,0 +1,4 @@
+type,url,name,image,brand,sku,price,currency,availability
+Product,https://shop.example.com/boots/trail-boot,Trail Boot X2,/img/trail-boot-front.jpg | /img/trail-boot-sole.jpg,Example Workshop,TBX2,189.00,EUR,in stock
+Product,https://shop.example.com/boots/city-boot,City Boot,/img/city-boot.jpg,Example Workshop,CB1,"149,00 €",,out of stock
+Product,https://shop.example.com/boots/work-boot,Work Boot,/img/work-boot.jpg,Example Workshop,WB1,1.299,EUR,in stock

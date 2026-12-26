@@ -1,6 +1,6 @@
 # Invalid structured data
 
-Issue codes: `schema_invalid_json`, `schema_missing_required`, `schema_invalid_value`, `schema_missing_recommended`, `schema_conflict`, `schema_policy_risk`, `schema_expired_job`, `regression_schema`. Background: [structured-data.md](../structured-data.md).
+Issue codes: `schema_invalid_json`, `schema_missing_required`, `schema_invalid_value`, `schema_missing_recommended`, `schema_unknown_term`, `schema_conflict`, `schema_policy_risk`, `schema_expired_job`, `regression_schema`. Background: [structured-data.md](../structured-data.md).
 
 ## Contents
 
@@ -24,6 +24,7 @@ Markup cannot be read, lacks what a feature requires, contradicts the page or br
 | Editor or optimiser changed the script | `&quot;`, `<br>` in the JSON | Source against the template |
 | Required field is empty | No price when sold out | Data record of the page |
 | Format wrong | `1.299,00 €`, date without zone | Value check |
+| Name does not exist | `aggregaterating`, `Localbusiness`, `price` on `Product` | The message names the right spelling |
 | Several generators | Theme, plugin, tag manager | Number of blocks per type |
 | Markup does not match the page | Price or rating differs | Compare by eye |
 | Added by JavaScript | Missing in the raw HTML | `compare_rendered.py` |
@@ -73,6 +74,14 @@ The fault can be reproduced with a certain data record (a title with quotes, a p
 | Policy breach | Remove the markup. After a manual action, submit a reconsideration request |
 
 ## Developer implementation
+
+A corrected block as specification. The generator reads the faulty markup and the page, and names what is missing:
+
+```
+scripts/structured-data/generate_jsonld.py --type Product --url https://example.com/products/trail-boot-x2
+```
+
+The template then has to print the same from its data. Workflow: [schema-generation.md](../../workflows/schema-generation.md).
 
 ```php
 $data = array(

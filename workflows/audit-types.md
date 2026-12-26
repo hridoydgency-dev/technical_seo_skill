@@ -114,7 +114,7 @@ scripts/structured-data/validate_structured_data.py --crawl crawl
 scripts/structured-data/extract_jsonld.py --crawl crawl --type Product
 ```
 
-Question: which features are the pages eligible for, does the markup match the visible page, and are there several generators? Confirm with the Rich Results Test. Reference: [structured-data.md](../references/structured-data.md).
+Question: which features are the pages eligible for, does the markup match the visible page, and are there several generators? Confirm with the Rich Results Test. To write or repair the markup: [schema-generation.md](schema-generation.md). Reference: [structured-data.md](../references/structured-data.md).
 
 ### International SEO
 

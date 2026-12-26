@@ -97,6 +97,7 @@ An entity described once can be referred to by its `@id`. This keeps the publish
 | JSON does not parse | `schema_invalid_json` | Unescaped quotes from a text field, trailing comma, HTML entities added by an editor or optimiser |
 | Required property missing | `schema_missing_required` | Field empty in the CMS, theme without price for sold-out products |
 | Wrong format | `schema_invalid_value` | Formatted price `1.299,00 €`, date without offset, relative URL |
+| Name that Schema.org does not define | `schema_unknown_term` | Typing mistake, wrong letter case, property on the wrong object, such as `price` on `Product` instead of `Offer` |
 | Two descriptions of one entity | `schema_conflict` | Theme and plugin both print markup |
 | Possible policy breach | `schema_policy_risk` | Ratings that are not visible, self-serving reviews |
 | Expired job still marked up | `schema_expired_job` | No end date logic |
@@ -124,8 +125,9 @@ An entity described once can be referred to by its `@id`. This keeps the publish
 
 | Tool | Answers | Limits |
 |---|---|---|
-| `validate_structured_data.py` | Syntax, Google's required and recommended properties, formats, conflicts, policy risks, many pages | JSON-LD only. Visibility needs a person |
+| `validate_structured_data.py` | Syntax, Google's required and recommended properties, formats, names of Schema.org, conflicts, policy risks, many pages | JSON-LD only. Visibility needs a person |
 | `extract_jsonld.py` | What is there, as a list | |
+| `generate_jsonld.py` | Writes markup from facts and pages, lists gaps and invisible values | Uses only facts that are supplied or found on the page |
 | Rich Results Test | Official eligibility, rendered page | One page at a time, Google features only |
 | Schema Markup Validator | Every schema.org type, JSON-LD, Microdata and RDFa | Does not know Google's requirements |
 | Search Console rich result reports | Site-wide status over time | Only indexed pages, sampled |
@@ -182,7 +184,14 @@ Rules for generating it:
 - Leave a property out when the data is missing. An empty string or `null` is worse than nothing.
 - One component is responsible for each entity. Switch the output off in the theme or in the plugin.
 
-Examples for all types: [implementation/structured-data-examples.md](implementation/structured-data-examples.md).
+Do not type markup by hand. The generator brings values into the right form, checks every name, and refuses to fill gaps:
+
+```
+scripts/structured-data/generate_jsonld.py --fact-sheet Product --out product.json
+scripts/structured-data/generate_jsonld.py --data product.json --url https://example.com/products/trail-boot-x2
+```
+
+The whole way from the page to the ticket: [schema-generation.md](../workflows/schema-generation.md). Examples for all types: [implementation/structured-data-examples.md](implementation/structured-data-examples.md).
 
 ## Validation
 

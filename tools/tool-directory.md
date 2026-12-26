@@ -23,6 +23,7 @@ Read this to choose a source of evidence, or when a tool the user expects is not
 | Does Googlebot visit the page? | [Access logs](command-line.md#server-access-logs) with `analyze_logs.py` | Crawl stats and the last crawl date in Search Console |
 | Is this visitor really Googlebot? | `verify_bots.py` (reverse and forward DNS, published IP ranges) | `nslookup` by hand |
 | Is the markup eligible for a rich result? | [Rich Results Test](markup-validators.md#rich-results-test) | `validate_structured_data.py` |
+| Where do I get correct markup? | `generate_jsonld.py`, see [schema-generation.md](../workflows/schema-generation.md) | SEO plugin of the CMS |
 | Is the markup valid at all? | [Schema Markup Validator](markup-validators.md#schema-markup-validator) | `extract_jsonld.py` |
 | What changed since the last release? | `compare_crawls.py` | Crawl comparison of a commercial crawler |
 | Did visibility change, and for which pages? | Performance report, `fetch_search_analytics.py --compare-previous` | Third-party estimates from [SEO platforms](seo-platforms.md): direction only, never as traffic numbers |

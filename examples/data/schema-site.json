@@ -1,0 +1,20 @@
+{
+  "url": "https://shop.example.com/",
+  "entities": [
+    {
+      "type": "OnlineStore",
+      "name": "Example Workshop",
+      "logo": "/img/logo-512.png",
+      "description": "Handmade leather boots and a repair service.",
+      "phone": "+49 30 23125 014",
+      "email": "service@example.com",
+      "street": "Musterstrasse 12",
+      "postal_code": "10115",
+      "city": "Berlin",
+      "country": "DE",
+      "profiles": ["https://www.linkedin.com/company/example-workshop"]
+    },
+    { "type": "WebSite", "name": "Example Workshop", "alternate_name": "EW" },
+    { "type": "WebPage", "name": "Handmade leather boots", "language": "en" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "Product",
+  "url": "https://shop.example.com/boots/trail-boot",
+  "name": "Trail Boot X2",
+  "description": "Waterproof hiking boot made of nubuck leather, 620 g per boot.",
+  "image": ["/img/trail-boot-front.jpg", "/img/trail-boot-sole.jpg"],
+  "brand": "Example Workshop",
+  "sku": "TBX2-42-BR",
+  "gtin": "9521234543213",
+  "price": 189,
+  "currency": "EUR",
+  "availability": "in stock",
+  "condition": "new",
+  "shipping": { "cost": 4.9, "currency": "EUR", "country": "DE", "handling_days": [0, 1], "transit_days": [1, 3] },
+  "returns": { "days": 30, "country": "DE", "method": "by mail", "fees": "free" }
+}

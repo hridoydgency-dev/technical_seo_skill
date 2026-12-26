@@ -32,9 +32,9 @@ BY_OPTION = {
 }
 WITH_LABEL = ("--not-indexed", "--known", "--ranges")
 FILE_OPTIONS = (*BY_OPTION, *WITH_LABEL, "--url-file", "--file", "--test-file", "--urls", "--indexed", "--inspection", "--proposed", "--findings", "--previous", "--update", "--changes",
-                "--performance-table", "--weights", "--csv", "--input")
+                "--performance-table", "--weights", "--csv", "--input", "--data")
 
-SOURCES = {"--crawl", "--url", "--url-file", "--html", "--site", "--sitemap", "--file", "--input", "--origin", "--map", "--ip", "--csv", "--findings", "--before", "--rendered-file"}
+SOURCES = {"--crawl", "--url", "--url-file", "--html", "--site", "--sitemap", "--file", "--input", "--origin", "--map", "--ip", "--csv", "--findings", "--before", "--rendered-file", "--data", "--fact-sheet"}
 
 
 def respond(url, method):
@@ -159,6 +159,8 @@ class DocumentedCommandTests(unittest.TestCase):
             file.write_text("ip,user_agent\n66.249.66.1,Googlebot/2.1\n", encoding="utf-8")
         elif option == "--input":
             shutil.copy(DATA / ("psi-response.json" if "psi" in script else "crux-history-response.json" if "history" in target else "crux-response.json"), file)
+        elif option == "--data":
+            shutil.copy(DATA / ("schema-products.csv" if file.suffix == ".csv" else "schema-product.json"), file)
         elif option in BY_OPTION:
             shutil.copy(DATA / BY_OPTION[option], file)
         else:

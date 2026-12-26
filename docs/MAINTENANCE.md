@@ -19,6 +19,7 @@ Read this to keep facts current, to add a check or to publish a version.
 |---|---|
 | Monthly | Read Google's list of documentation changes: https://developers.google.com/search/updates |
 | Every six months | Check the rows in [sources.md](../references/sources.md) that hold numbers, limits, prices or names of features |
+| After a release of Schema.org, several times a year | `python tests/make_vocabulary.py`, look at the difference, run the tests |
 | After a new major version of a CMS or framework | Check [php-wordpress.md](../references/implementation/php-wordpress.md) or [javascript-frameworks.md](../references/implementation/javascript-frameworks.md) |
 | After every audit that surprised somebody | Was a cause missing in the playbook? Was a warning useless? Change it |
 
@@ -29,6 +30,8 @@ Read this to keep facts current, to add a check or to publish a version.
 | Facts with source, date and limits | `references/sources.md` |
 | Text, impact, effort, risk, causes and repair of every issue code | `scripts/lib/tseo/data/issue_catalog.json` |
 | Required and recommended properties per schema type, retired features | `scripts/lib/tseo/data/schema_rules.json` |
+| Types, properties and values of Schema.org | `scripts/lib/tseo/data/schema_vocabulary.json`, written by `tests/make_vocabulary.py`. Never edit it by hand |
+| Fact sheets, short names and hints of the markup generator | `SHEETS`, `SHORT` and `HINTS` in `scripts/lib/tseo/schema_builder.py` |
 | Crawlers with vendor and purpose | `DOCUMENTED_CRAWLERS` in `scripts/lib/tseo/robots.py`, names in logs and IP ranges in `scripts/lib/tseo/logs.py` |
 | Core Web Vitals and Lighthouse thresholds | `scripts/lib/tseo/performance.py` |
 | Weights and limits of the score | `scripts/lib/tseo/issues.py`, explained in `references/evidence-and-prioritization.md` |
@@ -42,7 +45,7 @@ Read this to keep facts current, to add a check or to publish a version.
 4. If the fact is part of a check, change the check and its test.
 5. Move outdated advice to the section "Retired features and outdated advice", because users will still ask about it.
 
-In `schema_rules.json`, `a.b` checks property `b` on every value of `a`, and `a|b` needs at least one of both.
+In `schema_rules.json`, `a.b` checks property `b` on every value of `a`, and `a|b` needs at least one of both. A new requirement of Google also changes what the generator demands: the tests report a fact sheet that no longer covers all required properties.
 
 ## Change or add a check
 

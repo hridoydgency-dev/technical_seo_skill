@@ -1375,6 +1375,29 @@
   "reference": "references/structured-data.md",
   "playbook": "references/troubleshooting/invalid-structured-data.md"
  },
+ "schema_unknown_term": {
+  "title": "Structured data uses names that Schema.org does not define",
+  "category": "structured-data",
+  "impact": [
+   2,
+   1,
+   2
+  ],
+  "effort": "low",
+  "risk": "low",
+  "evidence_class": "verified",
+  "max_priority": "medium",
+  "why": "Search engines skip names they do not know. The information is lost without an error message.",
+  "causes": [
+   "Typing mistake or wrong letter case",
+   "Property on the wrong object, such as price on Product instead of Offer",
+   "Names of an old plugin or a private extension"
+  ],
+  "fix": "Use the exact name from schema.org on the type that defines it.",
+  "validate": "Run validate_structured_data.py again, then the Schema Markup Validator.",
+  "reference": "references/structured-data.md",
+  "playbook": "references/troubleshooting/invalid-structured-data.md"
+ },
  "schema_retired_feature": {
   "title": "Markup targets a retired rich result",
   "category": "structured-data",

@@ -28,6 +28,7 @@ SCRIPTED_NAVIGATION = re.compile(r"(location(\.href)?\s*=|location\.(assign|repl
 # Containers that frameworks mount into. An empty one in the raw HTML means the content needs JavaScript.
 APP_ROOT_IDS = {"root", "app", "__next", "__nuxt", "___gatsby", "svelte", "q-app"}
 ROBOTS_META_NAMES = {"robots", "googlebot", "googlebot-news", "bingbot", "otherbot"}
+_TRAIL = re.compile(r"breadcrumb", re.I)
 _BAD_MARKED_SECTION = re.compile(r"<!\[(?!CDATA|if|endif|else|temp|ignore|include|rcdata)", re.I)
 _SPACE = re.compile(r"\s+")
 
@@ -72,6 +73,7 @@ class PageParser(HTMLParser):
         self._capture_tag: Optional[str] = None
         self._anchor: Optional[Dict[str, Any]] = None
         self._heading: Optional[Tuple[int, List[str]]] = None
+        self._trail_depth: Optional[int] = None  # height of the stack where a breadcrumb trail opened
 
     # ------------------------------------------------------------------ context
 
@@ -122,6 +124,8 @@ class PageParser(HTMLParser):
         if tag not in VOID_ELEMENTS:
             region = tag if tag in REGION_TAGS else REGION_ROLES.get(attrs.get("role", "").lower())
             self._stack.append((tag, region))
+            if self._trail_depth is None and _TRAIL.search(" ".join(attrs.get(name, "") for name in ("class", "id", "aria-label", "itemtype"))):
+                self._trail_depth = len(self._stack)
         if attrs.get("itemtype"):
             self.itemtypes.extend(attrs["itemtype"].split())
         if attrs.get("typeof"):
@@ -179,6 +183,7 @@ class PageParser(HTMLParser):
             "hreflang": attrs.get("hreflang"),
             "region": self._region(),
             "noscript": self._inside("noscript"),
+            "breadcrumb": self._trail_depth is not None,
             "tag": "a",
             "_text": [],
         }
@@ -258,6 +263,8 @@ class PageParser(HTMLParser):
             if self._stack[index][0] == tag:
                 del self._stack[index:]
                 break
+        if self._trail_depth is not None and len(self._stack) < self._trail_depth:
+            self._trail_depth = None
 
     def handle_data(self, data: str) -> None:
         if self._capture is not None:
@@ -399,6 +406,7 @@ def extract(html: str, url: str) -> Dict[str, Any]:
             "url": resolved, "raw": raw, "text": anchor["text"][:200], "rel": anchor["rel"],
             "nofollow": bool({"nofollow", "sponsored", "ugc"} & set(anchor["rel"])),
             "region": anchor["region"], "noscript": anchor["noscript"], "problem": state, "detail": problem,
+            **({"breadcrumb": True} if anchor.get("breadcrumb") else {}),
         })
 
     metas = [meta for meta in parser.metas if not meta["in_noscript"]]
@@ -420,7 +428,7 @@ def extract(html: str, url: str) -> Dict[str, Any]:
                         for meta in metas if meta["name"] in ROBOTS_META_NAMES],
         "viewport": next(iter(meta_values("viewport")), None),
         "generator": next(iter(meta_values("generator")), None),
-        "open_graph": {meta["name"]: meta["content"] for meta in metas if meta["name"].startswith("og:")},
+        "open_graph": {meta["name"]: meta["content"] for meta in reversed(metas) if meta["name"].startswith(("og:", "article:", "product:"))},
         "meta_refresh": parse_meta_refresh(refresh, base) if refresh is not None else None,
         "canonicals": canonicals,
         "hreflang": hreflang,
