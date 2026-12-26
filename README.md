@@ -28,6 +28,8 @@ It works with any website: WordPress, WooCommerce, Shopify, Webflow, own PHP sys
 | "Review this implementation before deployment." | Staging against live, with a verdict per key page |
 | "Compare the latest crawl with the previous crawl." | Regressions, improvements and neutral changes |
 
+More requests, guidelines and all important commands: [docs/USAGE.md](docs/USAGE.md).
+
 A finished result is in [examples/sample-audit](examples/README.md): the [executive summary](examples/sample-audit/executive-summary.md), the [detailed audit](examples/sample-audit/report.md), the [developer tickets](examples/sample-audit/developer-tickets.md) and the [validation](examples/sample-audit/validation.md) after the repair. The shop in it is invented.
 
 ## Install
@@ -94,6 +96,7 @@ More: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 ## Documentation
 
 - [Installation and first steps](docs/INSTALL.md)
+- [Usage guide: requests, guidelines, commands](docs/USAGE.md)
 - [Script reference](docs/SCRIPTS.md)
 - [Limits](docs/LIMITATIONS.md)
 - [Maintenance: updating facts, adding checks, releasing](docs/MAINTENANCE.md)

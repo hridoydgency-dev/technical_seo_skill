@@ -39,7 +39,7 @@ Version 1.0.0, state of 26 December 2026.
 | 6 Implementation library | Complete | 43 recipes and examples for 21 schema types | Run server and PHP examples on a test installation |
 | 7 Reports | Complete | 5 report types, templates, worked example | |
 | 8 Integration | One point open | Accepted by Claude Code's validator. Commands for nine of the ten example requests run from an installed copy | See the skill activate by itself in a new session |
-| 9 Documentation | Complete | README, installation, script reference, limits, maintenance | |
+| 9 Documentation | Complete | README, installation, usage guide, script reference, limits, maintenance | |
 
 ## Knowledge modules
 

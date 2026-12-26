@@ -77,6 +77,8 @@ Describe the task, or call the skill by name:
 /technical-seo-architect Perform a comprehensive technical SEO audit of https://example.com.
 ```
 
+More requests, guidelines and commands are in the [usage guide](USAGE.md).
+
 Claude Code asks before it runs a script. The scripts send requests to the website you name and write files to the folder you name. They change nothing on websites.
 
 These details make the first answer better:
